@@ -21,7 +21,7 @@
 
   <rect x="56" y="226" width="48" height="2" fill="#2a66c2"/>
   <text x="120" y="232" font-family="ui-monospace, 'DejaVu Sans Mono', Menlo, monospace"
-        font-size="13" fill="#57534a">95M parameters · 2 bits per weight · English + Russian</text>
+        font-size="13" fill="#57534a">17.8M parameters · 7.44 MB · ternary</text>
 
   <!-- right: the three levels a weight can hold -->
   <g transform="translate(760 62)">

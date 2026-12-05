@@ -1,86 +1,70 @@
 ---
 title: Getting started
-description: Install, train the live recipe, gate it, and export the file. Every command that matters, in order.
+description: Install the engine, run its checks, and find the current train and export commands.
 ---
 
-Everything runs on one machine. A shape-check arm takes about twenty-five minutes; a full pass
-over the corpus takes a night.
+The shipped model is trained and exported by `dormouse-train`. The engine depends on
+`dormouse-core` and `dormouse-kernels`, checked out beside it.
 
 ## Install
 
 ```bash
-git clone https://github.com/dormouse-ai/dormouse && cd dormouse/port
-uv sync        # Python 3.12 + torch + triton, pinned
+git clone https://github.com/dormouse-ai/dormouse-train
+git clone https://github.com/dormouse-ai/dormouse-core
+git clone https://github.com/dormouse-ai/dormouse-kernels
+cd dormouse-train
+uv sync --extra dev
 ```
 
-The GPU must be `sm_120` or newer (RTX 50-series and later). A CPU-only box runs the whole test
-suite; it cannot train.
+The engine needs Python 3.13 and uv. A CPU-only box can run the test suite; training needs a
+CUDA GPU. The shipped artifact was trained on one 16 GB RTX 5070 Ti.
+
+## Check the engine
+
+```bash
+make repro
+make check
+```
+
+`make repro` builds a tokenizer from synthetic text, packs it into the same bins the real runs
+use, and runs five real optimizer steps plus one eval on CPU. It writes to
+`/tmp/dormouse-repro`, so it can be exercised without a dataset.
+
+`make check` runs ruff, the format check, mypy, the file-size rule, the anti-slop rule, and
+pytest with coverage.
 
 ## Train
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m dormouse.cli train configs/arch_gated_swiglu.toml \
-  --data ../data_local/best/fwedu_train.bin \
-  --eval ../data_local/best/fwedu_eval.bin \
-  --set mix_plan=configs/mix_refetch.toml \
-  --set steps=4880 --set batch=24 --set seq_len=1024 \
-  --set opt=mix --set muon_lr_mult=12 --set lr=3e-4 \
-  --set ns_dtype=bf16 --set muon_state_dtype=bf16 \
-  --set dense_qat=ternary --set factor_qat_anneal_steps=2000
+PYTHONPATH=src:../core/src:../dormouse-kernels/src \
+  python -m dormouse_train.cli train --config configs/<run>.toml
 ```
 
-That is the 120 MB shape-check arm. Raise `steps` for the full corpus run.
+Every run is a TOML config under `configs/`, and the model geometry lives there rather than in
+code. Pick the current config from that directory; the catalogue moves with the engine, so this
+page does not freeze one filename.
 
-:::caution[Muon's scale is not optional]
-`muon_lr_mult=12` exists because Muon's update is about 12× smaller than AdamW's on these shapes.
-Without it the matrix half of the model trains at 8–52% of the intended step and every number
-afterwards is garbage. The CLI prints a banner about it at every start.
-:::
-
-:::note[The format is a training flag]
-`dense_qat=ternary` puts the *forward pass* on three levels from step 0, and
-`factor_qat_anneal_steps` ramps the projection from full precision to hard ternary over that
-window. The optimizer still holds one bf16 master per weight — a three-valued number cannot
-absorb a gradient — but the network always computes in ternary. Nothing is quantized afterwards.
-:::
-
-## Gate
+## Watch a run
 
 ```bash
-cd .. && bash scripts/gate_fast.sh        # ruff, dead knobs, doc references
-cd port && PYTHONPATH=src .venv/bin/python -m pytest -q -m "not slow and not pins"
+PYTHONPATH=src:../core/src:../dormouse-kernels/src \
+  python -m dormouse_train.cli health --dir runs/<id>
 ```
 
-- `-m "not pins"` — 2,500 tests, the ones that gate a commit.
-- `-m pins` — 82 exact-fingerprint tests. They compare sha256 of logits and state dicts, so they
-  break on any legitimate change; they report, they do not gate.
+`health` reports step age and checkpoint age and exits non-zero when the run is stale. A run
+writes one journal, one config and one checkpoint per run; a number absent from the journal is
+not a result. The [measurement rules](/measurement/) are the reason.
 
-## Export
+## The shipped file
 
-```bash
-PYTHONPATH=src .venv/bin/python -m dormouse.cli export checkpoints/last.pt --out dormouse-95m.tq2
-```
-
-The export packs every weight to 2-bit codes plus one fp16 scale per tensor, writes a container,
-and reloads it to check the round trip. The recovered model differs from the trained one by 0.15%
-of the quantizer's own error — the file is the network, not a lossy copy of it. See
-[Formats](/formats/) for what is in the container.
-
-## Read the result
-
-A run writes `runs/<id>/run.jsonl`: the config, the seed, the versions, the counters each
-mechanism reported, and one line per evaluation. If a number is not in that file, it is not a
-result — the [measurement rules](/measurement/) are the reason.
+The artifact is **17.8M parameters in a 7.44 MB file**, ternary from the first step, with a
+factored FFN at rank 256 and a factored token table at rank 128. See [Formats](/formats/) for
+what is inside it and [Architecture](/architecture/) for why it is shaped that way.
 
 ---
 
 ## References
 
-Three pieces of this page are other people's work, and the commands above only make sense with
-them:
-
-- **Muon**, the orthogonalized update — [arXiv:2502.16982](https://arxiv.org/abs/2502.16982); the
-  quintic Newton–Schulz iteration used here — Polar Express, [arXiv:2505.16932](https://arxiv.org/abs/2505.16932)
-- **Quantized-aware training** with a straight-through estimator — Bengio et al.,
+- **Ternary weights** — BitNet b1.58, [arXiv:2402.17764](https://arxiv.org/abs/2402.17764)
+- **Straight-through estimation** — Bengio et al.,
   [arXiv:1308.3432](https://arxiv.org/abs/1308.3432)
-- **Bits per byte** as the loss unit — MegaByte, [arXiv:2305.07185](https://arxiv.org/abs/2305.07185)

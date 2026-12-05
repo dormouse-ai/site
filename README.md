@@ -19,10 +19,15 @@
 One deployable: the product page at `/`, the documentation at `/docs/`, both published by
 GitHub Pages from this repository alone.
 
+Dormouse is an AI lab in Belarus building a small local language model and its engine. The
+current artifact is a 17.8M-parameter model in a 7.44 MB file, trained on one 16 GB RTX 5070 Ti.
+The engine lives in [`dormouse-train`](https://github.com/dormouse-ai/dormouse-train); the old
+`dormouse` repository is archived.
+
 | path | what | build |
 |---|---|---|
 | `index.html` | the landing page — one file, htmx, no build step | none |
-| `partials/` | the evidence fragments htmx loads behind the three measured numbers | none |
+| `partials/` | the evidence fragments htmx loads behind the four measured results | none |
 | `assets/` | banner, favicon, and the vendored `htmx.min.js` | none |
 | `docs/` | Astro + Starlight documentation | `npm run build` |
 | `.github/workflows/pages.yml` | builds the docs, assembles both, deploys | — |
@@ -63,20 +68,17 @@ The URL a project site gets is `/<repo>/`, so the docs are served from `/<repo>/
 a post-build rewrite read it — if this repository ever becomes the organisation's
 `<org>.github.io` root site, the base becomes `/docs` and nothing else changes.
 
-## The three numbers on the landing page
+## The four results on the landing page
 
-Each carries the run it came from, because a loss without its window is an anecdote.
+Each is a comparison, with the thing held fixed named. The site claims no benchmark win over
+SmolLM2, Qwen or GPT, and no released chat model.
 
-| number | what it means | source |
+| result | what it holds fixed | source |
 |---|---|---|
-| **87 kB/s** | bytes learned per second by the 95M model on one RTX 5070 Ti, 16 GB | measured, 60-day budget table |
-| **1.222 BPB** | held-out bits per byte after 2.64 GB, fixed 196,608-byte window (`xz`: 2.31) | `logs/arch/run2640_ternary.jsonl` |
-| **3.4×** | bytes per second gained by a 32k joint ru/en BPE unit at equal quality | measured before the next run |
-
-An earlier record, **1.936 BPB**, was measured on the corpus *before* the 2026-11-08 refetch. It
-is in the project's archive and deliberately not on the landing page: a number from a different
-window is a different number, and putting the two in one column would be the exact dishonesty the
-project is built against.
+| **1.3423 vs 1.4648 BPB** | dense ternary vs FP4, equal file size and tokens; ternary by 0.12 | `dormouse-quant` |
+| **5.2319 → 4.8424** | heldout cross-entropy, 1 → 8 loop passes, monotonic | `dormouse-loops` |
+| **1.487 vs 1.507 BPB** | stacking vs looping at equal compute; stacking won, and that is the limitation | `dormouse-loops` |
+| **16.78M → 4.29M** | token-table parameters; 12.5M moved into the blocks at a smaller file | `dormouse-train` |
 
 ## Contrast (computed, not eyeballed)
 
@@ -114,13 +116,14 @@ background, so the palette uses the product's existing accent `#2a66c2` (5.02:1)
 
 | page | what it answers |
 |---|---|
-| [Getting started](https://dormouse-ai.github.io/site/docs/getting-started/) | install, train, gate, export |
-| [Architecture](https://dormouse-ai.github.io/site/docs/architecture/) | the block, Muon, TSCT, the runtime invariants |
-| [Formats](https://dormouse-ai.github.io/site/docs/formats/) | bf16 → 4-bit → ternary, and the export container |
-| [Measurement](https://dormouse-ai.github.io/site/docs/measurement/) | the loss · window · budget rule and the current record |
-| [Roadmap](https://dormouse-ai.github.io/site/docs/roadmap/) | bigger stored, same active; what is out of reach |
+| [Getting started](https://dormouse-ai.github.io/site/docs/getting-started/) | install, check, train |
+| [Architecture](https://dormouse-ai.github.io/site/docs/architecture/) | the skip-free loop, delta experts, invariants |
+| [Formats](https://dormouse-ai.github.io/site/docs/formats/) | ternary from step 0 and the 7.44 MB file |
+| [Measurement](https://dormouse-ai.github.io/site/docs/measurement/) | what each result holds fixed |
+| [Repositories](https://dormouse-ai.github.io/site/docs/repositories/) | engine, core, kernels, research, archived |
+| [Roadmap](https://dormouse-ai.github.io/site/docs/roadmap/) | what is next, what is out of reach |
 
-Every page that names a technology ends with the papers it leans on, by arXiv id.
+Every technical page that names a technology ends with the papers it leans on, by arXiv id.
 
 ## Licence
 
@@ -136,6 +139,12 @@ Apache-2.0 — the site, like the weights.
 
 Один деплой: страница продукта в корне и документация в `/docs/`, которые GitHub Pages
 публикует из этого репозитория целиком.
+
+Dormouse — AI-лаборатория в Беларуси: небольшая локальная языковая модель и движок для неё.
+Текущий артефакт — модель на 17.8M параметров в файле на 7.44 МБ, обученная на одной
+RTX 5070 Ti с 16 ГБ. Движок живёт в
+[`dormouse-train`](https://github.com/dormouse-ai/dormouse-train); старый репозиторий
+`dormouse` заархивирован.
 
 | путь | что | сборка |
 |---|---|---|
@@ -181,19 +190,17 @@ Project-сайт получает адрес `/<repo>/`, поэтому доку
 конфиг Astro, и пост-обработка: если репозиторий когда-нибудь станет корневым
 `<org>.github.io`, базой станет `/docs` и больше ничего менять не придётся.
 
-## Три числа на лендинге
+## Четыре результата на лендинге
 
-У каждого назван прогон, из которого оно взято: лосс без окна — это анекдот.
+Каждый — сравнение с названным тем, что удерживалось равным. Сайт не заявляет победы над
+SmolLM2, Qwen или GPT и не заявляет выпущенной чат-модели.
 
-| число | что значит | источник |
+| результат | что удерживалось равным | источник |
 |---|---|---|
-| **87 кБ/с** | сколько байт в секунду выучивает модель 95M на одной RTX 5070 Ti, 16 ГБ | замер, таблица бюджета на 60 дней |
-| **1.222 BPB** | бит на байт на отложенном окне после 2.64 ГБ, окно 196 608 байт (`xz`: 2.31) | `logs/arch/run2640_ternary.jsonl` |
-| **3.4×** | во сколько раз больше байт в секунду даёт BPE на 32k (ru+en) при том же качестве | замер до следующего прогона |
-
-Более ранняя запись, **1.936 BPB**, измерена на корпусе *до* пересбора 2026-11-08. Она лежит в
-архиве проекта и сознательно не попала на лендинг: число с другого окна — это другое число, а
-поставить их в одну колонку было бы ровно той нечестностью, против которой построен проект.
+| **1.3423 против 1.4648 BPB** | плотный тернар против FP4, равный размер файла и число токенов; тернар лучше на 0.12 | `dormouse-quant` |
+| **5.2319 → 4.8424** | heldout cross-entropy, 1 → 8 проходов, монотонно | `dormouse-loops` |
+| **1.487 против 1.507 BPB** | стек против цикла при равных вычислениях; стек выиграл, и это ограничение метода | `dormouse-loops` |
+| **16.78M → 4.29M** | параметры таблицы токенов; 12.5M перешли в блоки при меньшем файле | `dormouse-train` |
 
 ## Контраст (посчитан, а не на глаз)
 
@@ -231,14 +238,15 @@ AA (4.5:1 для обычного, 3:1 для крупного).
 
 | страница | на какой вопрос отвечает |
 |---|---|
-| [С чего начать](https://dormouse-ai.github.io/site/docs/getting-started/) | установка, обучение, гейт, экспорт |
-| [Архитектура](https://dormouse-ai.github.io/site/docs/architecture/) | блок, Muon, TSCT, инварианты в рантайме |
-| [Форматы](https://dormouse-ai.github.io/site/docs/formats/) | bf16 → 4 бита → тернар, контейнер экспорта |
-| [Измерения](https://dormouse-ai.github.io/site/docs/measurement/) | правило «лосс · окно · бюджет» и текущий рекорд |
-| [План](https://dormouse-ai.github.io/site/docs/roadmap/) | больше хранимых при тех же активных; что недостижимо |
+| [С чего начать](https://dormouse-ai.github.io/site/docs/getting-started/) | установка, проверки, обучение |
+| [Архитектура](https://dormouse-ai.github.io/site/docs/architecture/) | skip-free цикл, delta-эксперты, инварианты |
+| [Форматы](https://dormouse-ai.github.io/site/docs/formats/) | тернар с первого шага и файл на 7.44 МБ |
+| [Измерения](https://dormouse-ai.github.io/site/docs/measurement/) | что удерживается равным в каждом результате |
+| [Репозитории](https://dormouse-ai.github.io/site/docs/repositories/) | движок, core, ядра, исследования, архив |
+| [План](https://dormouse-ai.github.io/site/docs/roadmap/) | что дальше и что недостижимо |
 
-Каждая страница, где названа технология, заканчивается статьями, на которые опирается, — с
-идентификатором arXiv.
+Каждая техническая страница, где названа технология, заканчивается статьями, на которые
+опирается, — с идентификатором arXiv.
 
 ## Лицензия
 

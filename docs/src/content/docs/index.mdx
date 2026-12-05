@@ -1,52 +1,68 @@
 ---
 title: Overview
-description: An open language model you own — 95M parameters, ternary weights, one small file, no network, English and Russian.
+description: A 17.8M-parameter language model in a 7.44 MB file — depth sharing, ternary weights, one 16 GB card.
 ---
 
-A 95-million-parameter language model in one small file. Open weights, no tokenizer, no network,
-English and Russian — trained from scratch on a single 16 GB card, in the format it ships in.
+Dormouse is an AI lab in Belarus building a small local language model and the engine that
+trains it. The current artifact is a **17.8M-parameter language model in a 7.44 MB file**,
+trained from scratch on one **16 GB RTX 5070 Ti**.
 
 <div class="stat-row">
-  <div class="stat"><b>95M</b><span>parameters</span></div>
-  <div class="stat"><b>2 bit</b><span>per weight</span></div>
-  <div class="stat"><b>87 kB/s</b><span>on one card</span></div>
+  <div class="stat"><b>17.8M</b><span>parameters</span></div>
+  <div class="stat"><b>7.44 MB</b><span>one file</span></div>
+  <div class="stat"><b>3 × 12</b><span>shared blocks × passes</span></div>
   <div class="stat"><b>0</b><span>network calls</span></div>
 </div>
 
 ## What it is
 
-The input is the file itself — 256 symbols, no vocabulary, nothing lost in a translation to token
-ids, and no word the model can never see. It trains **in the format it ships in**: every forward
-pass sees `−α, 0, +α` from the first step, and an anneal pulls the projection onto those three
-levels. The download is the network, not an approximation of one.
+The model is a skip-free loop: three shared blocks, twelve passes, with supervision on every
+pass. A pass written as `h + f(h)` has a Jacobian of `I + J_f`, which cannot contract; a
+skip-free pass computes `f(h)`, so an extra pass can refine instead of amplify. On top of the
+shared base sit 32 delta experts of rank 32. The FFN is factored at rank 256, the token table at
+rank 128. Weights are ternary from the first step — `−1, 0, +1` — with a bf16 master absorbing
+the gradient.
 
-The bet is density: how much model fits on one card, in one file, in one night. The budget is fixed
-first — one consumer GPU, days, one downloadable file — and then the question is what fits inside
-it.
+The point is not a leaderboard entry. It is a small model whose file, config and measurements
+can be inspected. No benchmark win over SmolLM2, Qwen or GPT is claimed, and there is no
+released chat model.
+
+## Results
+
+| comparison | what was held fixed | measured |
+|---|---|---|
+| dense ternary vs FP4 | file size, tokens | **1.3423 vs 1.4648 BPB**; ternary by 0.12 |
+| depth sharing, 1 → 8 passes | data, budget | heldout cross-entropy **5.2319, 5.0165, 4.8815, 4.8424** |
+| stacking vs looping | compute | **1.487 vs 1.507 BPB**; stacking won |
+| token table factored | — | **16.78M → 4.29M parameters**; 12.5M moved into the blocks, smaller file |
+
+The third row is the limitation, not a footnote: at equal compute, stacking more parameters did
+better than looping through a shared block. Depth sharing's case is memory and file size.
 
 ## Read in order
 
 | page | what it answers |
 |---|---|
-| [Getting started](/getting-started/) | What do I type to get a checkpoint and a file? |
-| [Architecture](/architecture/) | What is inside the block, and which invariants does the code enforce? |
-| [Formats](/formats/) | bf16, 4-bit activations, ternary weights — and the export path. |
-| [Measurement](/measurement/) | How is a number produced here, and what is the current record? |
-| [Roadmap](/roadmap/) | Where the next factor of speed comes from, and what it costs. |
+| [Getting started](/getting-started/) | How do I install the engine and run its checks? |
+| [Architecture](/architecture/) | What is inside the loop, and what does it cost? |
+| [Formats](/formats/) | Why ternary, and what is in the 7.44 MB file? |
+| [Measurement](/measurement/) | What does each result hold fixed? |
+| [Repositories](/repositories/) | Which repository does what? |
+| [Roadmap](/roadmap/) | What is next, and what is out of reach? |
 
 ## How to read a number here
 
-Every result is three things: **a loss, a window, a budget**. A bits-per-byte figure without the
-held-out window it was measured on, and the bytes of training that preceded it, is an anecdote.
-Where a claim has no run behind it, this documentation says so and names what would settle it.
+Every result is a comparison with the thing held fixed named: file size, tokens, compute or
+parameters. An absolute loss without its budget is an anecdote. Where a claim has no run behind
+it, this documentation says so.
 
 ---
 
 ## References
 
-This page names byte-level modelling, quantized-aware training and the transformer. Each has a
-paper, and the paper is the argument:
+This page names ternary weights, low-rank corrections and the transformer. Each has a paper:
 
-- **Byte-level modelling** — MegaByte, [arXiv:2305.07185](https://arxiv.org/abs/2305.07185); BLT, [arXiv:2412.09871](https://arxiv.org/abs/2412.09871)
 - **Ternary weights, trained** — BitNet b1.58, [arXiv:2402.17764](https://arxiv.org/abs/2402.17764)
+- **Low-rank corrections** — LoRA, [arXiv:2106.09685](https://arxiv.org/abs/2106.09685)
+- **Factored embeddings** — ALBERT, [arXiv:1909.11942](https://arxiv.org/abs/1909.11942)
 - **The transformer** — Vaswani et al., [arXiv:1706.03762](https://arxiv.org/abs/1706.03762)

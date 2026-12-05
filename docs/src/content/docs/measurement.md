@@ -1,89 +1,53 @@
 ---
 title: Measurement
-description: How a number is produced here, what the current record is, and where the raw evidence lives.
+description: Four measured comparisons, what each holds fixed, and what is not claimed.
 ---
 
 ## The rule
 
-A result is always three things: **a loss, a window, a budget**.
+A result is a comparison with the thing held fixed named: equal file size, equal tokens, equal
+compute. The absolute height moves whenever the architecture or the corpus changes. The
+comparison is what survives.
 
-> Held-out bits per byte on a fixed window, after one pass over the corpus, on a single RTX 5070 Ti
-> — compared against the same model with the mechanism removed.
+## The results
 
-The absolute height moves whenever the architecture or the corpus changes, and it will keep moving.
-The comparison is what survives.
-
-- **Window:** `data_local/best/fwedu_eval.bin`, 196,608 bytes, `off=0`. It changed on 2026-11-08
-  when the corpus was refetched, so a figure from before that date is a different measurement and
-  cannot be put in the same column.
-- **Noise:** ±0.011 BPB per seed at the current budget. A delta below that is not a result,
-  whatever the table says.
-- **Seeds:** three per arm, paired deltas. A single-seed delta is a hypothesis.
-
-## The current record
-
-The window is the post-refetch one. The comparison that matters is row 1 against row 2 — same
-model, same budget, one difference: the format it was trained in.
-
-| run | held-out BPB | corpus | time | log |
-|---|---:|---:|---:|---|
-| 95M gated FFN, ternary (QAT from step 0) | 1.2220 | 2.64 GB | 9.5 h | `logs/arch/run2640_ternary.jsonl` |
-| 95M gated FFN, bf16 control | **1.1871** | 2.64 GB | 8.4 h | `logs/arch/run2640_s1.jsonl` |
-| 95M dense GELU, bf16 | 1.1940 | 2.00 GB | 6.6 h | `logs/arch/run2gb_s1.jsonl` |
-| xz on the same window | 2.31 | — | — | reference compressor |
-
-**+2.94% BPB is the price of the format** at this scale, paid for roughly eight times fewer bytes
-on disk. That is the trade, stated as a number rather than as a hope about quantization.
-
-An earlier record — 1.936 BPB on the pre-refetch corpus, after 60,000 steps over 1.47 GB — is
-still in the archive of this project. It is not comparable with the table above, and it is not on
-the landing page, because a number from a different window is a different number.
-
-## How fast it learns
-
-| model | measured throughput | bytes covered in 60 days |
-|---|---:|---:|
-| 95M dense | 87.2 kB/s | 452 GB |
-| 275M dense | 20.4 kB/s | 106 GB |
-| 1B MoE, 1024 experts | 6.1 kB/s | 32 GB |
-
-One card, 1,440 hours a month. The table is why the next model is a **275M** and not a 1B: at
-20.4 kB/s a 13 GB corpus is covered eight times over, which is what the scaling arithmetic asks
-for, and a 1B is covered twice at six times the cost per byte.
-
-## What was measured and dropped
-
-Eleven mechanisms were measured on the live model and dropped. The short list, because the reason
-matters more than the count:
-
-| mechanism | measured | verdict |
+| what was compared | held fixed | measured |
 |---|---|---|
-| MoE, 32 experts | +0.004 BPB, needs a bigger corpus to pay | deferred, not deleted |
-| low-rank at r=64 | 1.95× faster, **+28% loss** | the cost is capacity, not under-training |
-| attention factorisation | 2.57×, **+27%** | refused |
-| low-rank Muon (Orth-Dion) | 1.25×, **+33%** | refused |
-| fewer Newton–Schulz steps | 1.08×, **+10%** | refused |
-| gated FFN | 0.00% params, **−1.2%** | **shipped** |
+| dense ternary vs FP4 | file size, tokens | **1.3423 vs 1.4648 BPB**; dense ternary by 0.12 |
+| depth sharing, 1 → 8 passes | data, budget | heldout cross-entropy **5.2319, 5.0165, 4.8815, 4.8424** |
+| stacking vs looping | compute | **1.487 vs 1.507 BPB**; stacking won |
+| token table factored | — | **16.78M → 4.29M parameters**; 12.5M moved into the blocks, smaller file |
 
-The pattern is the argument: at a fixed budget, speed comes from writing the same function more
-cheaply — width, precision, format — never from dropping work.
+The depth-sharing curve is monotonic across the four points: every added pass lowered heldout
+cross-entropy. It is not a best-of selection.
 
-## Where the raw evidence is
+## The limitation
 
-| what | where |
+At equal compute, stacking more parameters beat looping, **1.487 to 1.507 BPB**. That is the
+honest limit of the technique. Depth sharing is a way to spend less memory and file size on the
+same active path, not a free improvement over more parameters. Any page here that shows the
+pass curve without this comparison is incomplete.
+
+## What is not claimed
+
+- No win over SmolLM2, Qwen or GPT. The numbers above are comparisons inside the project.
+- No released chat model.
+- No claim that a 17.8M model matches models with orders of magnitude more parameters.
+
+## Where the evidence is
+
+| what | repository |
 |---|---|
-| every arm and every seed of the architecture matrix | `docs/records/reviews/2026-11-09-architecture-matrix.md` |
-| the ternary artifact, its cost and two corrections to earlier claims | `docs/records/reviews/2026-11-12-ternary-artifact.md` |
-| the gated-FFN A/B, three paired seeds | `docs/records/reviews/2026-11-10-gated-ffn-ab.md` |
-| the protocol a number must satisfy | `docs/protocols/AB-PROTOCOL.md` |
-| every review, by date | `docs/records/reviews/` |
+| ternary against FP4, equal file size | [`dormouse-quant`](https://github.com/dormouse-ai/dormouse-quant) |
+| the pass curve and the equal-compute comparison | [`dormouse-loops`](https://github.com/dormouse-ai/dormouse-loops) |
+| delta experts on the shared base | [`dormouse-experts`](https://github.com/dormouse-ai/dormouse-experts) |
+| the training journal and eval code | [`dormouse-train`](https://github.com/dormouse-ai/dormouse-train) |
 
 ---
 
 ## References
 
-The measuring conventions are borrowed, and the borrowing is the point:
-
-- **Bits per byte** as a unit that does not depend on a vocabulary — MegaByte, [arXiv:2305.07185](https://arxiv.org/abs/2305.07185); BLT, [arXiv:2412.09871](https://arxiv.org/abs/2412.09871)
-- **The scaling form** used for every projection on this site — Hoffmann et al., Chinchilla, [arXiv:2203.15556](https://arxiv.org/abs/2203.15556)
-- **Ternary weights**, the format whose cost row 1 prices — BitNet b1.58, [arXiv:2402.17764](https://arxiv.org/abs/2402.17764)
+- **Ternary weights** — BitNet b1.58, [arXiv:2402.17764](https://arxiv.org/abs/2402.17764)
+- **Compute-optimal scaling**, the reason "equal compute" is the comparison that matters —
+  Hoffmann et al., Chinchilla, [arXiv:2203.15556](https://arxiv.org/abs/2203.15556)
+- **Low-rank adaptation** — LoRA, [arXiv:2106.09685](https://arxiv.org/abs/2106.09685)

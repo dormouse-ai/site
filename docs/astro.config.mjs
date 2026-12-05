@@ -16,7 +16,7 @@ export default defineConfig({
     starlight({
       title: 'dormouse',
       description:
-        'An open language model you own: 95M parameters, ternary weights, one small file, no network, English and Russian.',
+        'Dormouse is an AI lab in Belarus building a small local language model and its engine: 17.8M parameters in a 7.44 MB file, ternary weights, one 16 GB card.',
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/dormouse-ai/site' }],
       customCss: ['./src/styles/theme.css'],
@@ -30,6 +30,7 @@ export default defineConfig({
             { slug: 'architecture' },
             { slug: 'formats' },
             { slug: 'measurement' },
+            { slug: 'repositories' },
             { slug: 'roadmap' },
           ],
         },

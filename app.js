@@ -12,7 +12,7 @@ const go = $("go");
 const promptEl = $("prompt");
 
 const MAX_NEW = 64;
-const PARAMS = 26155008;
+let PARAMS = 26155029;
 const GPT4 = 1.8e12;
 let model = null;
 let backend = "";
@@ -48,9 +48,9 @@ async function fetchModel() {
   return { buffer: all.buffer, bytes: got };
 }
 
-async function chooseModel(buffer) {
-  const parsed = parseModel(buffer);
+async function chooseModel(parsed) {
   meta = parsed.meta;
+  PARAMS = meta.parameters;
   const canGpu = typeof navigator !== "undefined" && !!navigator.gpu;
   if (canGpu) {
     try {
@@ -145,11 +145,13 @@ async function boot() {
   try {
     const { buffer, bytes } = await fetchModel();
     const total = bytes || buffer.byteLength;
+    const parsed = parseModel(buffer);
+    PARAMS = parsed.meta.parameters || PARAMS;
     sizeEl.textContent = mb(total);
     bppEl.textContent = (total / PARAMS).toFixed(3);
     cmpEl.textContent = Math.round(GPT4 / total).toLocaleString("en-US") + "×";
     window.__demoStats = { bytes: total, params: PARAMS };
-    model = await chooseModel(buffer);
+    model = await chooseModel(parsed);
     setBackend(backend === "webgpu" ? "WebGPU · local" : "CPU · local", backend === "webgpu" ? "ready" : "fallback");
     run();
   } catch (e) {

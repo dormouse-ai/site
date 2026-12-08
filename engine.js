@@ -182,7 +182,7 @@ export class ModelCPU {
   }
 }
 
-export function sample(logits, history, { temperature = 0.85, topK = 40, penalty = 1.12 } = {}) {
+export function sample(logits, history, { temperature = 0.7, topK = 32, penalty = 1.1 } = {}) {
   const n = logits.length;
   const s = Float32Array.from(logits);
   if (penalty > 1) {

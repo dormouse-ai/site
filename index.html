@@ -59,6 +59,7 @@
       </table>
     </div>
     <p class="footnote">0.305 bytes/param is the production packing at 8.6B total / 430M active. The 26M demo file measures 0.279 because its 197k-parameter embedding is kept fp32 for exact logits.</p>
+    <p class="footnote"><b>Memory is not retrieval.</b> 2 MB of state compresses 256k tokens 1,800×. It carries gist, not retrieval: exact needle extraction measures 0/20 at 256k, and 47.5% when the fact sits inside the window. Measured after we found our own harness was echoing the answer. <a href="research.html#retractions">The retractions, with sources →</a></p>
   </section>
 
   <section class="block two">

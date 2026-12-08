@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Research — 14 negative results · Dormouse</title>
-<meta name="description" content="Fourteen mechanisms measured and found dead, with the numbers that killed them.">
+<title>Research — 14 negative results, 3 retractions · Dormouse</title>
+<meta name="description" content="Fourteen mechanisms measured and found dead, and three earlier claims retracted, with the numbers that replaced them.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0b0a'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23d6ff3f'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -23,6 +23,7 @@
   <section class="page-head">
     <h1>Fourteen mechanisms we measured, and killed.</h1>
     <p>Each row is a hypothesis that looked reasonable, an experiment that tested it, and the number that ended it. The list is published because a negative result with a journal is worth more than a claim without one.</p>
+    <p>Three earlier claims are listed under <a href="#retractions">Retractions</a>, each with the number that replaced it.</p>
   </section>
 
   <section class="block">
@@ -52,7 +53,7 @@
 
   <section class="block">
     <h2>What survived</h2>
-    <p class="lede">Twelve mechanisms with numbers, all of them speed, memory or density rather than a new kind of intelligence.</p>
+    <p class="lede">Eleven mechanisms with numbers, all of them speed, memory or density rather than a new kind of intelligence.</p>
     <div class="table-wrap">
       <table class="spec">
         <thead><tr><th>mechanism</th><th>measured</th><th>source</th></tr></thead>
@@ -63,12 +64,26 @@
           <tr><td>facts in FFN rows</td><td>99.93% at 10<sup>6</sup></td><td>WHAT-LIVES.md</td></tr>
           <tr><td>KDA state</td><td>2 MB at any length</td><td>WHAT-LIVES.md</td></tr>
           <tr><td>4M context memory</td><td>2 MB vs 3.6 GB dense KV</td><td>WHAT-LIVES.md</td></tr>
-          <tr><td>needle retrieval</td><td>6/8 at 256k (two needles lost)</td><td>TURING-FOR-JURY.md</td></tr>
           <tr><td>CUDA graph</td><td>4.8×</td><td>FINAL-ACCOUNTING.md</td></tr>
           <tr><td>document packing</td><td>5.8×</td><td>FINAL-ACCOUNTING.md</td></tr>
           <tr><td>full recompute</td><td>269× less memory</td><td>FINAL-ACCOUNTING.md</td></tr>
           <tr><td>code cache</td><td>+17%</td><td>FINAL-ACCOUNTING.md</td></tr>
           <tr><td>weight averaging</td><td>−0.018 BPB over 10 seeds</td><td>FINAL-ACCOUNTING.md</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="retractions">
+    <h2>Retractions</h2>
+    <p class="lede">Three claims we published, then measured again and withdrew. They stay here with the number that replaced them.</p>
+    <div class="table-wrap">
+      <table class="spec">
+        <thead><tr><th>claim</th><th>retracted</th><th>what replaced it</th><th>source</th></tr></thead>
+        <tbody>
+          <tr><td>the skip-free loop is contractive</td><td>operator norm 1.001</td><td>Power iteration on the same weights gives 2.770 for the block map and 1.194 with the gate; both are above one. The pass curve survives, the contraction explanation does not.</td><td>loops/CORRECTION.md</td></tr>
+          <tr><td>scan raises throughput by 33%</td><td>+33%</td><td>2,048 / 12 = 170.67, not a multiple of the KDA chunk of 64, so the path never scanned. No BPB, throughput or parity number from it is quoted; only the carry probe survives.</td><td>SCAN-IS-CONTEXT.md</td></tr>
+          <tr><td>needle retrieval at 256k</td><td>6/8</td><td><b>2 MB of state compresses 256k tokens 1,800×. It carries gist, not retrieval: exact needle extraction measures 0/20 at 256k, and 47.5% when the fact sits inside the window. Measured after we found our own harness was echoing the answer.</b></td><td>NIAH-INVALID.md</td></tr>
         </tbody>
       </table>
     </div>

@@ -37,7 +37,7 @@
           <tr><td>4</td><td>depth, λ<sub>p</sub></td><td>per-pass scalar, learned</td><td>λ did not move</td><td>WHAT-LIVES.md</td></tr>
           <tr><td>5</td><td>tape between passes</td><td>content-addressed cells</td><td>0.03% of state, cosine 0.999</td><td>DEPTH-CLOSED.md</td></tr>
           <tr><td>6</td><td>skip-free window</td><td>no identity path, then normalised</td><td>state std ≈ 0.0; 2.295 vs 1.662 BPB</td><td>TECHNOLOGIES.md</td></tr>
-          <tr><td>7</td><td>scan as depth</td><td>eight slices, KDA carry</td><td>depth 1 per token; +33% is context</td><td>SCAN-IS-CONTEXT.md</td></tr>
+          <tr><td>7</td><td>scan as depth</td><td>eight slices, KDA carry</td><td>depth 1 per token, not depth 8</td><td>SCAN-IS-CONTEXT.md</td></tr>
           <tr><td>8</td><td>token cascade</td><td>early exit per token</td><td>×0 speed, not ×5.8</td><td>WHAT-LIVES.md</td></tr>
           <tr><td>9</td><td>token merge</td><td>÷2–4 flops, merged tokens</td><td>+0.207 BPB, 0 speed</td><td>WHAT-LIVES.md</td></tr>
           <tr><td>10</td><td>Memory-FFN, no balance</td><td>addressed rows, 100k table</td><td>4 live rows</td><td>WHAT-LIVES.md</td></tr>
@@ -82,7 +82,7 @@
         <thead><tr><th>claim</th><th>retracted</th><th>what replaced it</th><th>source</th></tr></thead>
         <tbody>
           <tr><td>the skip-free loop is contractive</td><td>operator norm 1.001</td><td>Power iteration on the same weights gives 2.770 for the block map and 1.194 with the gate; both are above one. The pass curve survives, the contraction explanation does not.</td><td>loops/CORRECTION.md</td></tr>
-          <tr><td>scan raises throughput by 33%</td><td>+33%</td><td>2,048 / 12 = 170.67, not a multiple of the KDA chunk of 64, so the path never scanned. No BPB, throughput or parity number from it is quoted; only the carry probe survives.</td><td>SCAN-IS-CONTEXT.md</td></tr>
+          <tr><td>scan raises throughput by 33%</td><td>+33%</td><td>2,048 / 12 = 170.67, not a multiple of the KDA chunk of 64, so the path never scanned. No BPB, throughput or parity number from it is quoted; only the carry probe survives.</td><td>REVOLUTION.md</td></tr>
           <tr><td>needle retrieval at 256k</td><td>6/8</td><td><b>2 MB of state compresses 256k tokens 1,800×. It carries gist, not retrieval: exact needle extraction measures 0/20 at 256k, and 47.5% when the fact sits inside the window. Measured after we found our own harness was echoing the answer.</b></td><td>NIAH-INVALID.md</td></tr>
         </tbody>
       </table>

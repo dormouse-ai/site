@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research — 14 negative results · Dormouse</title>
+<meta name="description" content="Fourteen mechanisms measured and found dead, with the numbers that killed them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0b0a'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23d6ff3f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="./">DORMOUSE</a>
+  <nav>
+    <a href="research.html">research</a>
+    <a href="agent.html">agent</a>
+    <a href="docs/">docs</a>
+    <span class="date">DEC 11 2026</span>
+  </nav>
+</header>
+
+<main>
+  <section class="page-head">
+    <h1>Fourteen mechanisms we measured, and killed.</h1>
+    <p>Each row is a hypothesis that looked reasonable, an experiment that tested it, and the number that ended it. The list is published because a negative result with a journal is worth more than a claim without one.</p>
+  </section>
+
+  <section class="block">
+    <div class="table-wrap">
+      <table class="spec research-table">
+        <thead><tr><th>#</th><th>mechanism</th><th>what was measured</th><th>number</th><th>source</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>depth, pure form</td><td>eight passes against one</td><td>2.4494 BPB vs 1.6391</td><td>DEPTH-DOES-NOT-PAY.md</td></tr>
+          <tr><td>2</td><td>depth, residual form</td><td>best of four arms, against a 0.02 gate</td><td>−0.0119 BPB (fail)</td><td>DEPTH-DOES-NOT-PAY.md</td></tr>
+          <tr><td>3</td><td>depth, anchor</td><td>state anchor between passes</td><td>0.35% of signal</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>4</td><td>depth, λ<sub>p</sub></td><td>per-pass scalar, learned</td><td>λ did not move</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>5</td><td>tape between passes</td><td>content-addressed cells</td><td>0.03% of state, cosine 0.999</td><td>DEPTH-CLOSED.md</td></tr>
+          <tr><td>6</td><td>skip-free window</td><td>no identity path, then normalised</td><td>state std ≈ 0.0; 2.295 vs 1.662 BPB</td><td>TECHNOLOGIES.md</td></tr>
+          <tr><td>7</td><td>scan as depth</td><td>eight slices, KDA carry</td><td>depth 1 per token; +33% is context</td><td>SCAN-IS-CONTEXT.md</td></tr>
+          <tr><td>8</td><td>token cascade</td><td>early exit per token</td><td>×0 speed, not ×5.8</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>9</td><td>token merge</td><td>÷2–4 flops, merged tokens</td><td>+0.207 BPB, 0 speed</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>10</td><td>Memory-FFN, no balance</td><td>addressed rows, 100k table</td><td>4 live rows</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>11</td><td>flip optimizer</td><td>discrete weight flips</td><td>−2 BPB</td><td>FLIP-OPTIMIZER.md</td></tr>
+          <tr><td>12</td><td>novelty ordering</td><td>data sorted by novelty</td><td>+0.174 BPB vs web</td><td>BEST-CONFIG.md</td></tr>
+          <tr><td>13</td><td>verified data ÷50</td><td>the claimed 50× data efficiency</td><td>1×, not 50×</td><td>VERIFIED-DEAD.md</td></tr>
+          <tr><td>14</td><td>multi-token prediction</td><td>shared head, separate head, speculative decode</td><td>+0.40–0.62 BPB shared; +0.0064 split at 2.4× cost; 10.84% acceptance</td><td>MTP-DEAD.md</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">The scale matters for the reading: these arms ran at 17.8M parameters and 10–12M tokens. At that size no quality mechanism moved BPB much, which is itself the result: 17.8M is below the threshold where depth, data order or MTP are visible. The dead list is a map of what not to rebuild at 430M.</p>
+  </section>
+
+  <section class="block">
+    <h2>What survived</h2>
+    <p class="lede">Twelve mechanisms with numbers, all of them speed, memory or density rather than a new kind of intelligence.</p>
+    <div class="table-wrap">
+      <table class="spec">
+        <thead><tr><th>mechanism</th><th>measured</th><th>source</th></tr></thead>
+        <tbody>
+          <tr><td>ternary 2-bit weights</td><td>0.305 bytes/param</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>block 0 in 4 bits</td><td>0.18 MB fixes 48% of quantisation damage</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>facts written to weights</td><td>3.80 bytes/fact, 100% at 10<sup>6</sup>, 0 flops</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>facts in FFN rows</td><td>99.93% at 10<sup>6</sup></td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>KDA state</td><td>2 MB at any length</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>4M context memory</td><td>2 MB vs 3.6 GB dense KV</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>needle retrieval</td><td>6/8 at 256k (two needles lost)</td><td>TURING-FOR-JURY.md</td></tr>
+          <tr><td>CUDA graph</td><td>4.8×</td><td>FINAL-ACCOUNTING.md</td></tr>
+          <tr><td>document packing</td><td>5.8×</td><td>FINAL-ACCOUNTING.md</td></tr>
+          <tr><td>full recompute</td><td>269× less memory</td><td>FINAL-ACCOUNTING.md</td></tr>
+          <tr><td>code cache</td><td>+17%</td><td>FINAL-ACCOUNTING.md</td></tr>
+          <tr><td>weight averaging</td><td>−0.018 BPB over 10 seeds</td><td>FINAL-ACCOUNTING.md</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>The Turing boundary, measured</h2>
+    <p class="lede">The tape writes and reads seven times per forward. The counters fired, so the mechanism is real. Its limits are also real:</p>
+    <div class="table-wrap">
+      <table class="spec">
+        <thead><tr><th>task</th><th>one pass</th><th>eight passes</th></tr></thead>
+        <tbody>
+          <tr><td>copy, length 16</td><td>92.5%</td><td>84.0%</td></tr>
+          <tr><td>reverse, length 16</td><td>98.0%</td><td>0%</td></tr>
+          <tr><td>reverse, length 32</td><td>0%</td><td>0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">Copying generalises. Reversal does not. Sixty-four cells are not a Turing machine; they are a buffer. Source: TURING-FOR-JURY.md.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="limits">
+    <p><b>How to read this.</b> The negative results are not a failure of the project; they are the project. Each was run as a controlled arm with the same data, seed and token budget, and each has a journal entry.</p>
+    <p><b>What is not claimed.</b> No AGI, no frontier-level MMLU, no “better than ChatGPT”. The claim is density: 0.305 bytes/param, 2 MB of state at 4M tokens, facts written at zero flops.</p>
+  </div>
+  <div class="colophon">
+    <span>DORMOUSE / 2026</span>
+    <span><a href="./">demo</a> · <a href="agent.html">agent</a> · <a href="docs/">docs</a></span>
+  </div>
+</footer>
+</body>
+</html>

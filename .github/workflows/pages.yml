@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html 404.html assets partials _site/
+          cp -r style.css app.js engine.js engine_webgpu.js research.html agent.html model.bin ref_logits.json _site/
           cp -r docs/dist _site/docs
           touch _site/.nojekyll
 
@@ -47,6 +48,10 @@ jobs:
           set -e
           test -f _site/index.html
           test -f _site/404.html
+          test -f _site/research.html
+          test -f _site/agent.html
+          test -f _site/model.bin
+          test -f _site/engine.js
           test -f _site/docs/index.html
           test -f _site/assets/htmx.min.js
           test -d _site/docs/_astro

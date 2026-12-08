@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent — status · Dormouse</title>
+<meta name="description" content="Status of the Dormouse agent endpoint. No endpoint is claimed before it exists.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0b0a'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23d6ff3f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="./">DORMOUSE</a>
+  <nav>
+    <a href="research.html">research</a>
+    <a href="agent.html">agent</a>
+    <a href="docs/">docs</a>
+    <span class="date">DEC 11 2026</span>
+  </nav>
+</header>
+
+<main>
+  <section class="page-head">
+    <h1>The agent endpoint is not live yet.</h1>
+    <p>This page will point at the real endpoint when one exists. Until then it reports the actual state instead of a mock API.</p>
+  </section>
+
+  <section class="block">
+    <h2>Status / 2026-12-08</h2>
+    <dl class="status-grid">
+      <dt>endpoint</dt><dd class="hot">not deployed</dd>
+      <dt>target</dt><dd>OpenAI-compatible <code>/v1</code> server, <code>tools/serve_openai.py</code>, on its own port and data directory</dd>
+      <dt>model</dt><dd>1.6B total / 379M active, 630M-token pretrain on one RTX 5070 Ti</dd>
+      <dt>post-train</dt><dd>SFT tool-call format (gate &gt;95% valid calls), SFT stop (gate &gt;90% tasks finish), 200M tokens of local OpenCode trajectories, GRPO on tests, process reward from the harness</dd>
+      <dt>benchmark</dt><dd>Terminal-Bench 4.1, target ≥10</dd>
+      <dt>reference</dt><dd>Gemini 3.1 Pro: 2.7 on TB 4.1 (same version, same harness)</dd>
+      <dt>claim</dt><dd>none until both numbers are measured</dd>
+    </dl>
+    <p class="footnote">The demo on the front page is the only thing that runs today. It is a 26M byte-level model doing inference locally on WebGPU or CPU. No server is involved, and no output is pre-written.</p>
+  </section>
+
+  <section class="block">
+    <h2>When it is live</h2>
+    <p class="lede">The endpoint will speak the OpenAI chat-completions shape so OpenCode can point at it without a shim. The link will appear here, on the front page, and in the release tag. It will be a real model and a real server, or it will not be listed.</p>
+    <a class="arrow" href="research.html">Read the negative results first →</a>
+  </section>
+</main>
+
+<footer>
+  <div class="limits">
+    <p><b>Limits.</b> Expected MMLU for the larger agent model is 35–42. The target on the agent benchmark is 10, not a frontier score. No AGI claim is made.</p>
+    <p><b>Why this page is empty.</b> A placeholder that pretends to be an API would make every other number on this site suspect. The honest status is worth more than a fake endpoint.</p>
+  </div>
+  <div class="colophon">
+    <span>DORMOUSE / 2026</span>
+    <span><a href="./">demo</a> · <a href="research.html">research</a> · <a href="docs/">docs</a></span>
+  </div>
+</footer>
+</body>
+</html>

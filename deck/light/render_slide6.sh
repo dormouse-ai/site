@@ -79,11 +79,11 @@ for vp in viewports:
         img = "-"
         if s["img"] is not None:
             img = "yes" if (s["img"]["complete"] and s["img"]["w"]) else "no"
-        print(f"{vp:<11} {s['n']:>5} {s['words']:>5} {s['minFont']:>5} "
+        print(f"{vp:<11} {s['n']:>5} {s['words']:>5} {(s['minFont'] or 0):>5} "
               f"{s['accents']:>6} {len(s['clipped']):>7} {len(s['over']):>4} {img:>5}")
         if s["words"] > 12:
             fails.append(f"{vp} slide {s['n']}: {s['words']} words on the face")
-        if s["minFont"] < 24:
+        if (s["minFont"] or 0) < 24:
             fails.append(f"{vp} slide {s['n']}: min font {s['minFont']}px < 24px")
         if s["accents"] > 1:
             fails.append(f"{vp} slide {s['n']}: {s['accents']} accents")

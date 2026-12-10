@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dormouse — jury, 3 minutes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0b0a'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23d6ff3f'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#0a0d0b;
@@ -21,12 +22,12 @@
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
   body{
     font-family:"DejaVu Sans","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
-    display:grid;place-items:center;overflow:hidden;
+    overflow:hidden;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
   .stage{
-    width:1920px;height:1080px;position:relative;
-    transform:scale(var(--s));transform-origin:center center;
+    width:1920px;height:1080px;position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%) scale(var(--s));transform-origin:center center;
   }
   .slide{
     position:absolute;inset:0;padding:64px 80px 56px;
@@ -55,6 +56,9 @@
         font-size:24px;color:var(--dim)}
   .hud{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);
        width:0;height:3px;background:var(--lime);transition:width .18s ease}
+  .pdflink{position:absolute;left:80px;bottom:22px;font-family:"DejaVu Sans Mono",monospace;
+           font-size:24px;letter-spacing:.08em;color:var(--dim);text-decoration:none}
+  .pdflink:hover{color:var(--lime)}
   /* slide 1 */
   .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:72px;align-items:end;flex:1}
   .hero h1{font-size:66px}
@@ -115,11 +119,12 @@
   @media print{
     @page{size:1920px 1080px;margin:0}
     html,body{display:block;height:auto;overflow:visible;background:var(--bg)}
-    .stage{transform:none;width:1920px;height:auto}
+    .stage{position:static;left:auto;top:auto;transform:none;width:1920px;height:auto}
     .slide{position:relative;display:flex!important;width:1920px;height:1080px;
            break-after:page;page-break-after:always}
     .slide:last-child{break-after:auto;page-break-after:auto}
-    .hud,.foot{display:none!important}
+    .hud{display:none!important}
+    .pdflink{display:none!important}
   }
 </style>
 </head>
@@ -226,6 +231,8 @@
     <p class="link">Live browser demo: <a href="https://dormouse-ai.github.io/site/">dormouse-ai.github.io/site</a></p>
     <div class="foot">6 / 6</div>
   </section>
+
+  <a class="pdflink" href="rendered/deck.pdf">PDF</a>
 
   <div class="hud" id="hud"></div>
 </div>

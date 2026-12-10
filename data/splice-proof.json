@@ -1,0 +1,32 @@
+{
+  "generated": "2026-12-10",
+  "status": "verified",
+  "summary": "The vocabulary splice was proved twice: the weight splice with grow_vocab.py --check (old logits bit-identical, ids 32768-32772 exactly zero) and the tokenizer mapping that names those ids. No GPU was needed; the proof ran on CPU tensors. No --config flag exists or was passed.",
+  "checks": [
+    {
+      "what": "weight splice",
+      "tool": "train/tools/grow_vocab.py",
+      "cwd": "train",
+      "command": ".venv/bin/python tools/grow_vocab.py --src runs/train138m/ckpt.pt --dst ../train-frozen/runs/cont_v1_init.pt --check",
+      "src": "train/runs/train138m/ckpt.pt (vocab 32768)",
+      "dst": "train-frozen/runs/cont_v1_init.pt (vocab 32773)",
+      "exit": 0,
+      "stdout": "ok: 32768 old logits bit-identical, ids 32768-32772 logit 0.0, table (32773, 128) torch.bfloat16",
+      "gpu_required": false
+    },
+    {
+      "what": "tokenizer mapping",
+      "command": ".venv/bin/python -c \"from tokenizers import Tokenizer; t=Tokenizer.from_file('tokenizer32k_special.json'); print(t.encode('<|user|>', add_special_tokens=False).ids); print(repr(t.decode([32770], skip_special_tokens=False)))\"",
+      "encode": {
+        "call": "encode(\"<|user|>\")",
+        "result": [32768]
+      },
+      "decode": {
+        "call": "decode([32770], skip_special_tokens=False)",
+        "result": "<|end|>"
+      },
+      "vocab_size": 32773,
+      "exit": 0
+    }
+  ]
+}

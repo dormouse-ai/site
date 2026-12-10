@@ -149,3 +149,6 @@ footer { width: min(1120px, 90vw); margin: 0 auto; padding: 40px 0 56px; }
   td:last-child, th:last-child { display: none; }
   .status-grid { grid-template-columns: 110px 1fr; }
 }
+
+.metric-status{display:inline-block;margin-left:.4em;padding:0 .35em;border:1px solid currentColor;border-radius:2px;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+.metric-status[data-state="pending"]{color:var(--acid);opacity:1}

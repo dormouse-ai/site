@@ -1,0 +1,34 @@
+{
+  "generated": "2026-12-10",
+  "note": "Counts read from committed manifests, not from prose. 271 agent documents and 483 agentic-clean documents; 485 was not used because it is an uncommitted stop-flag count, not a corpus count.",
+  "sources": [
+    {
+      "path": "train/data-merged/train.bin.json",
+      "kind": "merged-sft",
+      "format": "render_chat turns, uint16",
+      "documents": 806,
+      "chat_documents": 535,
+      "agent_documents": 271,
+      "tokens": 623281,
+      "supervised_tokens": 396197,
+      "supervised_fraction": 0.6357,
+      "chat_tokens": 480205,
+      "agent_tokens": 143076
+    },
+    {
+      "path": "train/data-agentic-clean/train.bin.json",
+      "kind": "agentic-sft",
+      "format": "render_chat turns, uint16",
+      "documents": 483,
+      "tokens": 284466
+    }
+  ],
+  "documents": {
+    "total": 806,
+    "chat": 535,
+    "agent": 271
+  },
+  "agentic_clean_documents": 483,
+  "done_count": null,
+  "done_count_reason": "No committed corpus manifest records a DONE-token count. train/data-merged/train.bin.json exposes tokens, supervised_tokens, documents, document_lengths and per-source token splits only; train/data-agentic-clean/train.bin.json exposes tokens, documents and per-trajectory records only. The 485 `stopped: true` records in train/data-agentic-clean/trajectories/bonsai-clean.jsonl (485 of 1,018) are trajectory stop flags, not a corpus token count, and 485 is therefore not reported here as a document count."
+}

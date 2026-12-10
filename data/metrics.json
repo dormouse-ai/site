@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/metrics.mjs --write",
+  "entries": [
+    {
+      "id": "compute",
+      "label": "training compute",
+      "value": "2.28e18 flops, 4,384,119x less than 1e25",
+      "status": "measured",
+      "source": "train/research/THE-CLAIM.md"
+    },
+    {
+      "id": "state-4m",
+      "label": "state at 4M context",
+      "value": "2 MB KDA state vs 3.6 GB dense KV",
+      "status": "measured",
+      "source": "train/research/WHAT-LIVES.md"
+    },
+    {
+      "id": "fact-cost",
+      "label": "cost to write one fact",
+      "value": "0 flops, 3.80 bytes/fact, 99.93% at 1e4 heldout, 9,996 live rows of 100,000",
+      "status": "measured",
+      "source": "train/research/FACTS-IN-WEIGHTS.md:15-19"
+    },
+    {
+      "id": "file-density",
+      "label": "file density",
+      "value": "0.305 bytes/param on the 94.7M-parameter demo, 29.77 MB",
+      "status": "measured",
+      "source": "train/research/DEMO-FAILED.md:9-11"
+    },
+    {
+      "id": "cont-v2",
+      "label": "continuation pretraining",
+      "value": "138M params, vocab 32,773, step 4,589 of 85,449 at ~23.0k tok/s",
+      "status": "measured",
+      "source": "train-frozen/runs/cont_v2/run.jsonl"
+    },
+    {
+      "id": "agent-tb41",
+      "label": "Terminal-Bench 4.1",
+      "value": "target >=10",
+      "status": "pending",
+      "source": null
+    },
+    {
+      "id": "agent-mmlu",
+      "label": "MMLU",
+      "value": "35-42 expected",
+      "status": "pending",
+      "source": null
+    }
+  ]
+}

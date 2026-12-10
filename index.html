@@ -51,38 +51,39 @@
       <table class="spec">
         <thead><tr><th>axis</th><th>frontier</th><th>this work</th><th>ratio</th><th>source</th></tr></thead>
         <tbody>
-          <tr><td>training compute</td><td>10<sup>25</sup> flops</td><td>2.28 × 10<sup>18</sup> flops</td><td>4,384,119× less</td><td>THE-CLAIM.md</td></tr>
-          <tr><td>state at 4M context</td><td>3.6 GB dense KV</td><td>2 MB KDA state</td><td>1,800× less</td><td>WHAT-LIVES.md</td></tr>
-          <tr><td>cost to write one fact</td><td>6.5 × 10<sup>11</sup> flops</td><td>0 flops</td><td>3.80 bytes/fact, 100% at 10<sup>6</sup></td><td>WHAT-LIVES.md</td></tr>
-          <tr><td>file density</td><td>0.5 bytes/param (4-bit)</td><td>0.305 bytes/param</td><td>1.6× denser</td><td>WHAT-LIVES.md</td></tr>
+          <tr data-metric="compute" data-status="measured"><td>training compute</td><td>10<sup>25</sup> flops</td><td>2.28 × 10<sup>18</sup> flops</td><td>4,384,119× less</td><td>THE-CLAIM.md <span class="metric-status">measured</span></td></tr> <!-- source: train/research/THE-CLAIM.md -->
+          <tr data-metric="state-4m" data-status="measured"><td>state at 4M context</td><td>3.6 GB dense KV</td><td>2 MB KDA state</td><td>1,800× less</td><td>WHAT-LIVES.md <span class="metric-status">measured</span></td></tr> <!-- source: train/research/WHAT-LIVES.md -->
+          <tr data-metric="fact-cost" data-status="measured"><td>cost to write one fact</td><td>6.5 × 10<sup>11</sup> flops</td><td>0 flops</td><td>3.80 bytes/fact, 99.93% at 10<sup>4</sup>, 9,996 live rows of 100,000</td><td>FACTS-IN-WEIGHTS.md <span class="metric-status">measured</span></td></tr> <!-- source: train/research/FACTS-IN-WEIGHTS.md:15-19 -->
+          <tr data-metric="file-density" data-status="measured"><td>file density</td><td>0.5 bytes/param (4-bit)</td><td>0.305 bytes/param</td><td>1.6× denser</td><td>DEMO-FAILED.md <span class="metric-status">measured</span></td></tr> <!-- source: train/research/DEMO-FAILED.md:9-11 -->
         </tbody>
       </table>
     </div>
-    <p class="footnote">0.305 bytes/param is the production packing at 8.6B total / 430M active. The 26M demo file measures 0.279 because its 197k-parameter embedding is kept fp32 for exact logits.</p>
+    <p class="footnote">0.305 bytes/param is measured on the 94.7M-parameter demo: 29.77 MB on disk at 2.44 bits. The 26M demo file measures 0.279 because its 197k-parameter embedding is kept fp32 for exact logits. <!-- source: train/research/DEMO-FAILED.md:9-11 --></p>
     <p class="footnote"><b>Memory is not retrieval.</b> The 1,800× is the state ratio. It carries gist, not retrieval: exact needle extraction measures 0/20 at 256k, and 47.5% when the fact sits inside the window. Measured after we found our own harness was echoing the answer. <a href="research.html#retractions">The retractions, with sources →</a></p>
   </section>
 
   <section class="block two">
     <div>
       <h2>Research</h2>
-      <p class="lede">Fourteen mechanisms were measured, found dead, and published with their numbers. That list is the credibility: it is what <em>not</em> to build.</p>
-      <a class="arrow" href="research.html">The 14 negative results →</a>
+      <p class="lede">Fifteen mechanisms were measured, found dead, and published with their numbers. That list is the credibility: it is what <em>not</em> to build.</p>
+      <a class="arrow" href="research.html">The 15 negative results →</a>
     </div>
     <div>
       <h2>Agent</h2>
-      <p class="lede">A 430M-active agent model is the next artifact. The Terminal-Bench 4.1 target is 10, against Gemini 3.1 Pro at 2.7 on the same version.</p>
+      <p class="lede" data-metric="cont-v2" data-status="measured">The next trained artifact is a 138M-parameter model at vocab 32,773, in continuation pretraining: step 4,589 of 85,449 at ≈23.0k tok/s <span class="metric-status">measured</span>. The agent is planned, not trained; its Terminal-Bench 4.1 target ≥10 is <span data-metric="agent-tb41" data-status="pending"><span class="metric-status">pending</span></span>. <!-- source: train-frozen/configs/cont_v2.toml; train-frozen/runs/cont_v2/run.jsonl --></p>
       <a class="arrow" href="agent.html">Endpoint status →</a>
     </div>
   </section>
 
   <section class="block statement">
-    <p>We are not claiming a better model. We are claiming the same kind of capability in less volume: 0.305 bytes per parameter, 2 MB of state at 4M tokens, facts written at zero flops.</p>
+    <p>We are not claiming a better model. We are claiming the same kind of capability in less volume: 0.305 bytes per parameter on the 94.7M-parameter demo, 2 MB of state at 4M tokens, facts written at zero flops.</p>
   </section>
 </main>
 
 <footer>
   <div class="limits">
-    <p><b>Limits.</b> The demo model is a 26M byte-level language model trained for about 30 minutes on one RTX 5070 Ti. Expected MMLU for the larger agent model is 35–42. No AGI claim is made here, and none should be inferred from a working demo.</p>
+    <p><b>Limits.</b> The demo model is a 26M byte-level language model trained for about 30 minutes on one RTX 5070 Ti. Expected MMLU for the larger agent model is 35–42 <span data-metric="agent-mmlu" data-status="pending"><span class="metric-status">pending</span></span>. No AGI claim is made here, and none should be inferred from a working demo.</p>
+    <p><b>Disclosure.</b> Our chat and agent corpus is AI-generated transcripts. We have no grader that certifies whether an AI misbehaved, and the trajectories use benign commands (<code>mkdir</code>, <code>printf</code>, <code>cat</code>, <code>od</code>). The repository publishes these transcripts. <!-- source: train/data-merged/train.bin.json (kind: merged-sft); train/data-agentic-clean/train.bin.json (kind: agentic-sft) --></p>
     <p>Demo weights are quantised ternary; the file is 7.30 MB. WebGPU is used when the adapter is fast enough, otherwise the page falls back to a CPU path and says so.</p>
   </div>
   <div class="colophon">
@@ -92,5 +93,22 @@
 </footer>
 
 <script type="module" src="app.js"></script>
+<script type="module">
+try {
+  const res = await fetch("data/metrics.json");
+  if (!res.ok) throw new Error(String(res.status));
+  const { entries } = await res.json();
+  for (const e of entries) {
+    for (const el of document.querySelectorAll(`[data-metric="${e.id}"]`)) {
+      el.dataset.status = e.status;
+      const badge = el.querySelector(".metric-status");
+      if (badge) {
+        badge.textContent = e.status;
+        badge.dataset.state = e.status;
+      }
+    }
+  }
+} catch {}
+</script>
 </body>
 </html>

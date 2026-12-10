@@ -30,13 +30,28 @@
     <dl class="status-grid">
       <dt>endpoint</dt><dd class="hot">not deployed</dd>
       <dt>target</dt><dd>OpenAI-compatible <code>/v1</code> server, <code>tools/serve_openai.py</code>, on its own port and data directory</dd>
-      <dt>model</dt><dd>1.6B total / 379M active, 630M-token pretrain on one RTX 5070 Ti</dd>
-      <dt>post-train</dt><dd>SFT tool-call format (gate &gt;95% valid calls), SFT stop (gate &gt;90% tasks finish), 200M tokens of local OpenCode trajectories, GRPO on tests, process reward from the harness</dd>
+      <dt>model</dt><dd>planned: 1.6B total / 379M active; no checkpoint exists. The only trained model today is a 138M-parameter run at vocab 32,773, in continuation pretraining: step 4,589 of 85,449 at ≈23.0k tok/s <!-- source: train-frozen/configs/cont_v2.toml; train-frozen/runs/cont_v2/run.jsonl --></dd>
+      <dt>post-train</dt><dd>planned: SFT tool-call format (gate &gt;95% valid calls), SFT stop (gate &gt;90% tasks finish), 200M tokens of local OpenCode trajectories, GRPO on tests, process reward from the harness</dd>
       <dt>benchmark</dt><dd>Terminal-Bench 4.1, target ≥10</dd>
-      <dt>reference</dt><dd>Gemini 3.1 Pro: 2.7 on TB 4.1 (same version, same harness)</dd>
+      <dt>reference</dt><dd>Gemini 3.1 Pro: 2.7 on TB 4.1 (same version)</dd>
       <dt>claim</dt><dd>none until both numbers are measured</dd>
     </dl>
     <p class="footnote">The demo on the front page is the only thing that runs today. It is a 26M byte-level model doing inference locally on WebGPU or CPU. No server is involved, and no output is pre-written.</p>
+  </section>
+
+  <section class="block" id="stop-rows">
+    <h2>Stop rows: measured, then refuted</h2>
+    <p class="lede">Post-training tried a first-token stop row so a reply could end with <code>DONE</code>. The ranking worked; the row produced junk and loops.</p>
+    <dl class="status-grid">
+      <dt>mean rank</dt><dd>0.0725</dd> <!-- source: research/STOP-ROWS-DEAD.md -->
+      <dt>top-1</dt><dd>0.9275 (128/138)</dd> <!-- source: research/STOP-ROWS-DEAD.md -->
+      <dt>DONE in 20 chat replies</dt><dd>0</dd> <!-- source: research/STOP-ROWS-DEAD.md -->
+      <dt>replies that loop</dt><dd>12 / 20</dd> <!-- source: research/STOP-ROWS-DEAD.md -->
+      <dt>repetition_rate_16</dt><dd>0.704</dd> <!-- source: research/STOP-ROWS-DEAD.md -->
+      <dt>any_repeat_rate</dt><dd>0.9231</dd> <!-- source: research/STOP-ROWS-DEAD.md -->
+      <dt>verdict</dt><dd class="hot">not shipped</dd> <!-- source: research/STOP-ROWS-DEAD.md -->
+    </dl>
+    <p>The row adds a first-token <code>D</code> bias that continues into <code>Domain's</code> / <code>Discuss</code> junk, so the model prefers D-words instead of ending the turn. Source: research/STOP-ROWS-DEAD.md. <!-- source: research/STOP-ROWS-DEAD.md --></p>
   </section>
 
   <section class="block">
@@ -50,6 +65,7 @@
   <div class="limits">
     <p><b>Limits.</b> Expected MMLU for the larger agent model is 35–42. The target on the agent benchmark is 10, not a frontier score. No AGI claim is made.</p>
     <p><b>Why this page is empty.</b> A placeholder that pretends to be an API would make every other number on this site suspect. The honest status is worth more than a fake endpoint.</p>
+    <p><b>Disclosure.</b> Our chat and agent corpus is AI-generated transcripts. We have no grader that certifies whether an AI misbehaved, and the trajectories use benign commands (<code>mkdir</code>, <code>printf</code>, <code>cat</code>, <code>od</code>). The repository publishes these transcripts. <!-- source: train/data-merged/train.bin.json (kind: merged-sft); train/data-agentic-clean/train.bin.json (kind: agentic-sft) --></p>
   </div>
   <div class="colophon">
     <span>DORMOUSE / 2026</span>

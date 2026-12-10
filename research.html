@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Research — 14 negative results, 3 retractions · Dormouse</title>
-<meta name="description" content="Fourteen mechanisms measured and found dead, and three earlier claims retracted, with the numbers that replaced them.">
+<title>Research — 15 negative results, 4 retractions · Dormouse</title>
+<meta name="description" content="Fifteen mechanisms measured and found dead, and four earlier claims retracted, with the numbers that replaced them.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0b0a'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23d6ff3f'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -21,9 +21,9 @@
 
 <main>
   <section class="page-head">
-    <h1>Fourteen mechanisms we measured, and killed.</h1>
+    <h1>Fifteen mechanisms we measured, and killed.</h1>
     <p>Each row is a hypothesis that looked reasonable, an experiment that tested it, and the number that ended it. The list is published because a negative result with a journal is worth more than a claim without one.</p>
-    <p>Three earlier claims are listed under <a href="#retractions">Retractions</a>, each with the number that replaced it.</p>
+    <p>Four earlier claims are listed under <a href="#retractions">Retractions</a>, each with the number that replaced it.</p>
   </section>
 
   <section class="block">
@@ -45,30 +45,30 @@
           <tr><td>12</td><td>novelty ordering</td><td>data sorted by novelty</td><td>+0.174 BPB vs web</td><td>BEST-CONFIG.md</td></tr>
           <tr><td>13</td><td>verified data ÷50</td><td>the claimed 50× data efficiency</td><td>1×, not 50×</td><td>VERIFIED-DEAD.md</td></tr>
           <tr><td>14</td><td>multi-token prediction</td><td>shared head, separate head, speculative decode</td><td>+0.40–0.62 BPB shared; +0.0064 split at 2.4× cost; 10.84% acceptance</td><td>MTP-DEAD.md</td></tr>
+          <tr><td>15</td><td>stop rows</td><td>a first-token stop row, 20 chat replies</td><td>mean rank 0.0725, top-1 0.9275 (128/138) — but DONE 0/20 and 12/20 replies loop</td><td>STOP-ROWS-DEAD.md</td></tr> <!-- source: research/STOP-ROWS-DEAD.md -->
         </tbody>
       </table>
     </div>
-    <p class="footnote">The scale matters for the reading: these arms ran at 17.8M parameters and 10–12M tokens. At that size no quality mechanism moved BPB much, which is itself the result: 17.8M is below the threshold where depth, data order or MTP are visible. The dead list is a map of what not to rebuild at 430M.</p>
+    <p class="footnote">The scale matters for the reading: these arms ran at 17.8M parameters and 10–12M tokens. At that size no quality mechanism moved BPB much, which is itself the result: 17.8M is below the threshold where depth, data order or MTP are visible. The dead list is a map of what not to rebuild at 138M. <!-- source: train/configs/train138m.toml (138,412,032 params) --></p>
   </section>
 
   <section class="block">
     <h2>What survived</h2>
-    <p class="lede">Eleven mechanisms with numbers, all of them speed, memory or density rather than a new kind of intelligence.</p>
+    <p class="lede">Ten mechanisms with numbers, all of them speed, memory or density rather than a new kind of intelligence.</p>
     <div class="table-wrap">
       <table class="spec">
         <thead><tr><th>mechanism</th><th>measured</th><th>source</th></tr></thead>
         <tbody>
-          <tr><td>ternary 2-bit weights</td><td>0.305 bytes/param</td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>ternary 2-bit weights</td><td>0.305 bytes/param (94.7M params, 29.77 MB on disk)</td><td>DEMO-FAILED.md</td></tr> <!-- source: train/research/DEMO-FAILED.md:9-11 -->
           <tr><td>block 0 in 4 bits</td><td>0.18 MB fixes 48% of quantisation damage</td><td>WHAT-LIVES.md</td></tr>
-          <tr><td>facts written to weights</td><td>3.80 bytes/fact, 100% at 10<sup>6</sup>, 0 flops</td><td>WHAT-LIVES.md</td></tr>
-          <tr><td>facts in FFN rows</td><td>99.93% at 10<sup>6</sup></td><td>WHAT-LIVES.md</td></tr>
+          <tr><td>facts written to weights</td><td>3.80 bytes/fact, 100% at 10<sup>4</sup>, 0 flops</td><td>FACTS-IN-WEIGHTS.md</td></tr> <!-- source: train/research/FACTS-IN-WEIGHTS.md:15-19 -->
+          <tr><td>facts in FFN rows</td><td>99.93% at 10<sup>4</sup>, 9,996 live rows of 100,000</td><td>FACTS-IN-WEIGHTS.md</td></tr> <!-- source: train/research/FACTS-IN-WEIGHTS.md:17-19; train/research/LSH-MEMORY.md:26,67 -->
           <tr><td>KDA state</td><td>2 MB at any length</td><td>WHAT-LIVES.md</td></tr>
           <tr><td>4M context memory</td><td>2 MB vs 3.6 GB dense KV</td><td>WHAT-LIVES.md</td></tr>
           <tr><td>CUDA graph</td><td>4.8×</td><td>FINAL-ACCOUNTING.md</td></tr>
-          <tr><td>document packing</td><td>5.8×</td><td>FINAL-ACCOUNTING.md</td></tr>
+          <tr><td>document packing</td><td>1.05× at equal tokens (batch lever)</td><td>ABLATION-MATRIX.md</td></tr> <!-- source: train/research/ABLATION-MATRIX.md:27,42 -->
           <tr><td>full recompute</td><td>269× less memory</td><td>FINAL-ACCOUNTING.md</td></tr>
           <tr><td>code cache</td><td>+17%</td><td>FINAL-ACCOUNTING.md</td></tr>
-          <tr><td>weight averaging</td><td>−0.018 BPB over 10 seeds</td><td>FINAL-ACCOUNTING.md</td></tr>
         </tbody>
       </table>
     </div>
@@ -76,7 +76,7 @@
 
   <section class="block" id="retractions">
     <h2>Retractions</h2>
-    <p class="lede">Three claims we published, then measured again and withdrew. They stay here with the number that replaced them.</p>
+    <p class="lede">Four claims we published, then measured again and withdrew. They stay here with the number that replaced them.</p>
     <div class="table-wrap">
       <table class="spec">
         <thead><tr><th>claim</th><th>retracted</th><th>what replaced it</th><th>source</th></tr></thead>
@@ -84,9 +84,30 @@
           <tr><td>the skip-free loop is contractive</td><td>operator norm 1.001</td><td>Power iteration on the same weights gives 2.770 for the block map and 1.194 with the gate; both are above one. The pass curve survives, the contraction explanation does not.</td><td>loops/CORRECTION.md</td></tr>
           <tr><td>scan raises throughput by 33%</td><td>+33%</td><td>2,048 / 12 = 170.67, not a multiple of the KDA chunk of 64, so the path never scanned. No BPB, throughput or parity number from it is quoted; only the carry probe survives.</td><td>REVOLUTION.md</td></tr>
           <tr><td>needle retrieval at 256k</td><td>6/8</td><td><b>2 MB of state compresses 256k tokens 1,800×. It carries gist, not retrieval: exact needle extraction measures 0/20 at 256k, and 47.5% when the fact sits inside the window. Measured after we found our own harness was echoing the answer.</b></td><td>NIAH-INVALID.md</td></tr>
+          <tr><td>weight averaging buys −0.018 BPB over 10 seeds</td><td>−0.018 BPB</td><td>The sign flips between checkpoints: demo26m averaged CE 1.9891 vs raw 1.9880 (−0.00107), eyes averaged CE 7.1814 vs raw 7.0476 (+0.1338). No 10-seed run supports −0.018.</td><td>ABLATION-MATRIX.md</td></tr> <!-- source: train/research/ABLATION-MATRIX.md:34 -->
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="block" id="stop-rows">
+    <h2>The stop rows: measured, then refuted</h2>
+    <p class="lede">We trained a first-token stop row to end a reply with <code>DONE</code>. The ranking worked; the row did not.</p>
+    <div class="table-wrap">
+      <table class="spec">
+        <thead><tr><th>what was measured</th><th>number</th></tr></thead>
+        <tbody>
+          <tr><td>mean rank of the stop token</td><td>0.0725</td></tr> <!-- source: research/STOP-ROWS-DEAD.md -->
+          <tr><td>stop token at top-1</td><td>0.9275 (128/138)</td></tr> <!-- source: research/STOP-ROWS-DEAD.md -->
+          <tr><td>chat replies that emitted <code>DONE</code></td><td>0 of 20</td></tr> <!-- source: research/STOP-ROWS-DEAD.md -->
+          <tr><td>chat replies that looped</td><td>12 of 20</td></tr> <!-- source: research/STOP-ROWS-DEAD.md -->
+          <tr><td>repetition rate over 16 tokens</td><td>0.704</td></tr> <!-- source: research/STOP-ROWS-DEAD.md -->
+          <tr><td>any-repeat rate</td><td>0.9231</td></tr> <!-- source: research/STOP-ROWS-DEAD.md -->
+        </tbody>
+      </table>
+    </div>
+    <p>The rows add a first-token <code>D</code> bias that continues into <code>Domain's</code> and <code>Discuss</code> junk: the model prefers words that start with D instead of ending the turn. The stop token appeared zero times in 20 chat replies, and 12 of the 20 replies loop. <!-- source: research/STOP-ROWS-DEAD.md --></p>
+    <p><b>Verdict: not shipped.</b> <!-- source: research/STOP-ROWS-DEAD.md --></p>
   </section>
 
   <section class="block">
@@ -109,7 +130,7 @@
 <footer>
   <div class="limits">
     <p><b>How to read this.</b> The negative results are not a failure of the project; they are the project. Each was run as a controlled arm with the same data, seed and token budget, and each has a journal entry.</p>
-    <p><b>What is not claimed.</b> No AGI, no frontier-level MMLU, no “better than ChatGPT”. The claim is density: 0.305 bytes/param, 2 MB of state at 4M tokens, facts written at zero flops.</p>
+    <p><b>What is not claimed.</b> No AGI, no frontier-level MMLU, no “better than ChatGPT”. The claim is density: 0.305 bytes/param on the 94.7M-parameter demo (29.77 MB on disk), 2 MB of state at 4M tokens, facts written at zero flops. <!-- source: train/research/DEMO-FAILED.md:9-11 --></p>
   </div>
   <div class="colophon">
     <span>DORMOUSE / 2026</span>

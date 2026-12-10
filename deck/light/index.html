@@ -57,6 +57,12 @@
   .who i{color:#7a7a7a;font-style:normal;margin-left:8px}
   .post blockquote{margin:0;font-size:32px;line-height:1.45;color:#1d1d1f;letter-spacing:-.01em}
   .post figcaption{margin-top:26px;font-size:24px;color:#7a7a7a}
+  .cast{display:flex;gap:26px;justify-content:center;margin-top:64px;align-items:center}
+  .face{width:136px;height:136px;border-radius:50%;overflow:hidden;background:#fff;
+    display:grid;place-items:center;border:1px solid #e0e0e0}
+  .face img{width:100%;height:100%;object-fit:cover}
+  .face.dorm{background:#f5f5f7;padding:14px;overflow:hidden}
+  .face.dorm svg{width:100%;height:100%}
   #s11 .inner{margin:auto;max-width:1320px}
   #s11 .post{max-width:1320px;padding:52px 60px}
   #s11 .post blockquote{font-size:36px;line-height:1.42}
@@ -122,6 +128,21 @@
       </svg>
       <h1>Одна карта.</h1>
       <p class="sub"><span class="accent">16 ГБ</span> видеопамяти. 191 351 292 параметра.</p>
+      <div class="cast">
+        <span class="face"><img src="rendered/altman.png" alt=""></span>
+        <span class="face"><img src="rendered/dario.jpg" alt=""></span>
+        <span class="face dorm"><svg viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M86 76c15 1 23 9 21 17-2 7-11 8-16 4" fill="none" stroke="#1d1d1f" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="58" cy="82" rx="29" ry="23" fill="#1d1d1f"/>
+          <circle cx="42" cy="45" r="18" fill="#1d1d1f"/>
+          <circle cx="31" cy="33" r="7" fill="#1d1d1f"/><circle cx="31" cy="33" r="3.2" fill="#f5f5f7"/>
+          <circle cx="53" cy="31" r="7" fill="#1d1d1f"/><circle cx="53" cy="31" r="3.2" fill="#f5f5f7"/>
+          <circle cx="36" cy="45" r="2.5" fill="#f5f5f7"/><circle cx="49" cy="45" r="2.5" fill="#f5f5f7"/>
+          <circle cx="42" cy="54" r="2.1" fill="#c8102e"/>
+          <path d="M43 17l13-9 5 15z" fill="#c8102e"/>
+          <path d="M28 21c6-8 17-10 25-6" fill="none" stroke="#c8102e" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="57" cy="7" r="4.5" fill="#f5f5f7"/></svg></span>
+      </div>
     </div>
     <div class="pageno">1</div>
   </section>

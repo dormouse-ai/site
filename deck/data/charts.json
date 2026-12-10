@@ -1,0 +1,5005 @@
+{
+  "schema": 1,
+  "generated": "2026-12-10",
+  "corrections": {
+    "dense_kv_3_6gb_at_4m": {
+      "claim": "train/research/WHAT-LIVES.md:34 and the deck: 2 MB KDA state vs 3.6 GB dense KV at 4M",
+      "verdict": "wrong for 4M",
+      "what_3_6gb_is_right_for": "approximately 256k, not 4M, under 12 layers x 4 KV heads x 64 dim x bf16 (3.22 GB) or 12 layers x 2 KV heads x 64 dim x fp32 (3.22 GB); rounded to 3.6 GB. At 4M that assumption gives 51.5 GB, not 3.6.",
+      "old_3_layer_formula": "2 KB x 3 layers x 4 heads x 192 dim x 2 B x 262144 = 2.42 GB at 256k, 38.65 GB at 4M. FOUR-MILLION.md:32 prints '38 TB', a 1000x unit typo.",
+      "site_and_deck_lines": [
+        "wt/site/index.html:56 (3.6 GB dense KV / 1,800x less)",
+        "wt/site/research.html:68 (2 MB vs 3.6 GB dense KV)",
+        "wt/site/data/metrics.json:15 (2 MB KDA state vs 3.6 GB dense KV; source line 17)",
+        "wt/site/deck/index.html:164 (2 MB KDA vs 3.6 GB KV @4M)",
+        "wt/site/deck/TALK.md:24 (2 MB vs 3.6 GB dense KV at 4M)",
+        "wt/site/deck/QA.md:35,40,100 (3.6 GB at 4M and its source row)"
+      ],
+      "upstream_notes_to_change": [
+        "train/research/WHAT-LIVES.md:34,55",
+        "train/research/TURING-FOR-JURY.md:25",
+        "train/research/GAIN-PER-FLOP.md:50",
+        "train/research/DEC11-PLAN.md:74",
+        "train/research/REVOLUTION-ASSESSMENT.md:16,29,77,130",
+        "train/research/SCAN-AND-PYRAMID.md:19,27",
+        "train/research/CARRY-TEST.md:45",
+        "train/research/LOOPS-DEPTH.md:38",
+        "train/research/BEST-CONFIG.md:19",
+        "train/research/NIAH-INVALID.md:65",
+        "train/research/FOUR-MILLION.md:32 (38 TB should be 38.65 GB for the old 3-layer model)",
+        "train/research/INFERENCE-EFFICIENCY.md:21-23 (3.6 GB at 256k, peers, different model)"
+      ],
+      "correct_gb_at_4m_replaced_8_kda_layers": 17.18,
+      "correct_gb_at_4m_all_12_layers": 25.77,
+      "factor_too_small_replaced_8": 4.77,
+      "factor_too_small_all_12": 7.16,
+      "correct_gb_at_256k_all_12_layers": 1.61,
+      "correct_gb_at_256k_replaced_8_kda_layers": 1.07
+    }
+  },
+  "series": [
+    {
+      "id": "learning_curve",
+      "title": "Held-out BPB vs tokens",
+      "source": [
+        "train/runs/train138m/run.jsonl (kind=eval, 732 points)",
+        "train-frozen/runs/cont_v2/run.jsonl (kind=eval, 22 points at snapshot step 44079; mtime 2026-12-10T20:56:01+03:00)"
+      ],
+      "formula": "tokens = (step + 1) * 8192; 8192 = seq_len 2048 * pack_docs 4. Base and continuation use the same formula. Continuation tokens = 1196040192 + (step + 1) * 8192.",
+      "continuation_offset_tokens": 1196040192,
+      "continuation_offset_formula": "(146000 + 1) * 8192 = 1196040192; runs/cont_v1_init.pt has step=146000",
+      "continuation_init_step": 146000,
+      "eval_batches": 8,
+      "eval_tokens_per_point": 16384,
+      "count": 754,
+      "count_note": "the brief expected 753 (732 + 21); the live cont_v2 log gained a 22nd eval at step 43999 (bpb 0.863748) during extraction, so this snapshot has 754. No point was invented.",
+      "noise_band": {
+        "window": "cont_v2 last six eval points (steps 33999..43999)",
+        "count": 6,
+        "min_bpb": 0.859098,
+        "max_bpb": 0.868398,
+        "range_bpb": 0.0093,
+        "mean_bpb": 0.86336,
+        "std_bpb": 0.002982,
+        "note": "each eval point is eval_batches=8 batches x 2048 tokens = 16,384 evaluated tokens"
+      },
+      "noise_band_base": {
+        "window": "base last six eval points (steps 145399..146399)",
+        "count": 6,
+        "min_bpb": 0.941249,
+        "max_bpb": 0.969149,
+        "range_bpb": 0.0279,
+        "mean_bpb": 0.957201,
+        "std_bpb": 0.010718,
+        "note": "each eval point is eval_batches=8 batches x 2048 tokens = 16,384 evaluated tokens"
+      },
+      "points": [
+        {
+          "tokens": 1638400,
+          "bpb": 3.589844,
+          "run": "base",
+          "step": 199
+        },
+        {
+          "tokens": 3276800,
+          "bpb": 3.349591,
+          "run": "base",
+          "step": 399
+        },
+        {
+          "tokens": 4915200,
+          "bpb": 3.031837,
+          "run": "base",
+          "step": 599
+        },
+        {
+          "tokens": 6553600,
+          "bpb": 2.853585,
+          "run": "base",
+          "step": 799
+        },
+        {
+          "tokens": 8192000,
+          "bpb": 2.794684,
+          "run": "base",
+          "step": 999
+        },
+        {
+          "tokens": 9830400,
+          "bpb": 2.594732,
+          "run": "base",
+          "step": 1199
+        },
+        {
+          "tokens": 11468800,
+          "bpb": 2.535831,
+          "run": "base",
+          "step": 1399
+        },
+        {
+          "tokens": 13107200,
+          "bpb": 2.383929,
+          "run": "base",
+          "step": 1599
+        },
+        {
+          "tokens": 14745600,
+          "bpb": 2.374629,
+          "run": "base",
+          "step": 1799
+        },
+        {
+          "tokens": 16384000,
+          "bpb": 2.292478,
+          "run": "base",
+          "step": 1999
+        },
+        {
+          "tokens": 18022400,
+          "bpb": 2.242877,
+          "run": "base",
+          "step": 2199
+        },
+        {
+          "tokens": 19660800,
+          "bpb": 2.197927,
+          "run": "base",
+          "step": 2399
+        },
+        {
+          "tokens": 21299200,
+          "bpb": 2.157626,
+          "run": "base",
+          "step": 2599
+        },
+        {
+          "tokens": 22937600,
+          "bpb": 2.100276,
+          "run": "base",
+          "step": 2799
+        },
+        {
+          "tokens": 24576000,
+          "bpb": 2.185527,
+          "run": "base",
+          "step": 2999
+        },
+        {
+          "tokens": 26214400,
+          "bpb": 2.027425,
+          "run": "base",
+          "step": 3199
+        },
+        {
+          "tokens": 27852800,
+          "bpb": 1.980924,
+          "run": "base",
+          "step": 3399
+        },
+        {
+          "tokens": 29491200,
+          "bpb": 1.984799,
+          "run": "base",
+          "step": 3599
+        },
+        {
+          "tokens": 31129600,
+          "bpb": 1.943724,
+          "run": "base",
+          "step": 3799
+        },
+        {
+          "tokens": 32768000,
+          "bpb": 1.929773,
+          "run": "base",
+          "step": 3999
+        },
+        {
+          "tokens": 34406400,
+          "bpb": 1.890248,
+          "run": "base",
+          "step": 4199
+        },
+        {
+          "tokens": 36044800,
+          "bpb": 1.930548,
+          "run": "base",
+          "step": 4399
+        },
+        {
+          "tokens": 37683200,
+          "bpb": 1.830572,
+          "run": "base",
+          "step": 4599
+        },
+        {
+          "tokens": 39321600,
+          "bpb": 1.939074,
+          "run": "base",
+          "step": 4799
+        },
+        {
+          "tokens": 40960000,
+          "bpb": 1.811197,
+          "run": "base",
+          "step": 4999
+        },
+        {
+          "tokens": 42598400,
+          "bpb": 1.814297,
+          "run": "base",
+          "step": 5199
+        },
+        {
+          "tokens": 44236800,
+          "bpb": 1.768571,
+          "run": "base",
+          "step": 5399
+        },
+        {
+          "tokens": 45875200,
+          "bpb": 1.788722,
+          "run": "base",
+          "step": 5599
+        },
+        {
+          "tokens": 47513600,
+          "bpb": 1.743771,
+          "run": "base",
+          "step": 5799
+        },
+        {
+          "tokens": 49152000,
+          "bpb": 1.730596,
+          "run": "base",
+          "step": 5999
+        },
+        {
+          "tokens": 50790400,
+          "bpb": 1.673245,
+          "run": "base",
+          "step": 6199
+        },
+        {
+          "tokens": 52428800,
+          "bpb": 1.676345,
+          "run": "base",
+          "step": 6399
+        },
+        {
+          "tokens": 54067200,
+          "bpb": 1.66937,
+          "run": "base",
+          "step": 6599
+        },
+        {
+          "tokens": 55705600,
+          "bpb": 1.64457,
+          "run": "base",
+          "step": 6799
+        },
+        {
+          "tokens": 57344000,
+          "bpb": 1.636045,
+          "run": "base",
+          "step": 6999
+        },
+        {
+          "tokens": 58982400,
+          "bpb": 1.63062,
+          "run": "base",
+          "step": 7199
+        },
+        {
+          "tokens": 60620800,
+          "bpb": 1.631395,
+          "run": "base",
+          "step": 7399
+        },
+        {
+          "tokens": 62259200,
+          "bpb": 1.606595,
+          "run": "base",
+          "step": 7599
+        },
+        {
+          "tokens": 63897600,
+          "bpb": 1.594194,
+          "run": "base",
+          "step": 7799
+        },
+        {
+          "tokens": 65536000,
+          "bpb": 1.583344,
+          "run": "base",
+          "step": 7999
+        },
+        {
+          "tokens": 67174400,
+          "bpb": 1.573269,
+          "run": "base",
+          "step": 8199
+        },
+        {
+          "tokens": 68812800,
+          "bpb": 1.574044,
+          "run": "base",
+          "step": 8399
+        },
+        {
+          "tokens": 70451200,
+          "bpb": 1.569394,
+          "run": "base",
+          "step": 8599
+        },
+        {
+          "tokens": 72089600,
+          "bpb": 1.564744,
+          "run": "base",
+          "step": 8799
+        },
+        {
+          "tokens": 73728000,
+          "bpb": 1.539944,
+          "run": "base",
+          "step": 8999
+        },
+        {
+          "tokens": 75366400,
+          "bpb": 1.556994,
+          "run": "base",
+          "step": 9199
+        },
+        {
+          "tokens": 77004800,
+          "bpb": 1.532194,
+          "run": "base",
+          "step": 9399
+        },
+        {
+          "tokens": 78643200,
+          "bpb": 1.525994,
+          "run": "base",
+          "step": 9599
+        },
+        {
+          "tokens": 80281600,
+          "bpb": 1.506618,
+          "run": "base",
+          "step": 9799
+        },
+        {
+          "tokens": 81920000,
+          "bpb": 1.506618,
+          "run": "base",
+          "step": 9999
+        },
+        {
+          "tokens": 83558400,
+          "bpb": 1.491893,
+          "run": "base",
+          "step": 10199
+        },
+        {
+          "tokens": 85196800,
+          "bpb": 1.475618,
+          "run": "base",
+          "step": 10399
+        },
+        {
+          "tokens": 86835200,
+          "bpb": 1.480268,
+          "run": "base",
+          "step": 10599
+        },
+        {
+          "tokens": 88473600,
+          "bpb": 1.470968,
+          "run": "base",
+          "step": 10799
+        },
+        {
+          "tokens": 90112000,
+          "bpb": 1.493443,
+          "run": "base",
+          "step": 10999
+        },
+        {
+          "tokens": 91750400,
+          "bpb": 1.465543,
+          "run": "base",
+          "step": 11199
+        },
+        {
+          "tokens": 93388800,
+          "bpb": 1.451593,
+          "run": "base",
+          "step": 11399
+        },
+        {
+          "tokens": 95027200,
+          "bpb": 1.455468,
+          "run": "base",
+          "step": 11599
+        },
+        {
+          "tokens": 96665600,
+          "bpb": 1.443843,
+          "run": "base",
+          "step": 11799
+        },
+        {
+          "tokens": 98304000,
+          "bpb": 1.446943,
+          "run": "base",
+          "step": 11999
+        },
+        {
+          "tokens": 99942400,
+          "bpb": 1.451593,
+          "run": "base",
+          "step": 12199
+        },
+        {
+          "tokens": 101580800,
+          "bpb": 1.462443,
+          "run": "base",
+          "step": 12399
+        },
+        {
+          "tokens": 103219200,
+          "bpb": 1.415942,
+          "run": "base",
+          "step": 12599
+        },
+        {
+          "tokens": 104857600,
+          "bpb": 1.417492,
+          "run": "base",
+          "step": 12799
+        },
+        {
+          "tokens": 106496000,
+          "bpb": 1.414392,
+          "run": "base",
+          "step": 12999
+        },
+        {
+          "tokens": 108134400,
+          "bpb": 1.423692,
+          "run": "base",
+          "step": 13199
+        },
+        {
+          "tokens": 109772800,
+          "bpb": 1.400442,
+          "run": "base",
+          "step": 13399
+        },
+        {
+          "tokens": 111411200,
+          "bpb": 1.412067,
+          "run": "base",
+          "step": 13599
+        },
+        {
+          "tokens": 113049600,
+          "bpb": 1.392692,
+          "run": "base",
+          "step": 13799
+        },
+        {
+          "tokens": 114688000,
+          "bpb": 1.382617,
+          "run": "base",
+          "step": 13999
+        },
+        {
+          "tokens": 116326400,
+          "bpb": 1.370217,
+          "run": "base",
+          "step": 14199
+        },
+        {
+          "tokens": 117964800,
+          "bpb": 1.360917,
+          "run": "base",
+          "step": 14399
+        },
+        {
+          "tokens": 119603200,
+          "bpb": 1.368667,
+          "run": "base",
+          "step": 14599
+        },
+        {
+          "tokens": 121241600,
+          "bpb": 1.364017,
+          "run": "base",
+          "step": 14799
+        },
+        {
+          "tokens": 122880000,
+          "bpb": 1.350066,
+          "run": "base",
+          "step": 14999
+        },
+        {
+          "tokens": 124518400,
+          "bpb": 1.351616,
+          "run": "base",
+          "step": 15199
+        },
+        {
+          "tokens": 126156800,
+          "bpb": 1.344641,
+          "run": "base",
+          "step": 15399
+        },
+        {
+          "tokens": 127795200,
+          "bpb": 1.342316,
+          "run": "base",
+          "step": 15599
+        },
+        {
+          "tokens": 129433600,
+          "bpb": 1.336891,
+          "run": "base",
+          "step": 15799
+        },
+        {
+          "tokens": 131072000,
+          "bpb": 1.336891,
+          "run": "base",
+          "step": 15999
+        },
+        {
+          "tokens": 132710400,
+          "bpb": 1.347741,
+          "run": "base",
+          "step": 16199
+        },
+        {
+          "tokens": 134348800,
+          "bpb": 1.322166,
+          "run": "base",
+          "step": 16399
+        },
+        {
+          "tokens": 135987200,
+          "bpb": 1.323716,
+          "run": "base",
+          "step": 16599
+        },
+        {
+          "tokens": 137625600,
+          "bpb": 1.320616,
+          "run": "base",
+          "step": 16799
+        },
+        {
+          "tokens": 139264000,
+          "bpb": 1.307441,
+          "run": "base",
+          "step": 16999
+        },
+        {
+          "tokens": 140902400,
+          "bpb": 1.335341,
+          "run": "base",
+          "step": 17199
+        },
+        {
+          "tokens": 142540800,
+          "bpb": 1.301241,
+          "run": "base",
+          "step": 17399
+        },
+        {
+          "tokens": 144179200,
+          "bpb": 1.309766,
+          "run": "base",
+          "step": 17599
+        },
+        {
+          "tokens": 145817600,
+          "bpb": 1.289616,
+          "run": "base",
+          "step": 17799
+        },
+        {
+          "tokens": 147456000,
+          "bpb": 1.292716,
+          "run": "base",
+          "step": 17999
+        },
+        {
+          "tokens": 149094400,
+          "bpb": 1.290391,
+          "run": "base",
+          "step": 18199
+        },
+        {
+          "tokens": 150732800,
+          "bpb": 1.278766,
+          "run": "base",
+          "step": 18399
+        },
+        {
+          "tokens": 152371200,
+          "bpb": 1.276441,
+          "run": "base",
+          "step": 18599
+        },
+        {
+          "tokens": 154009600,
+          "bpb": 1.263265,
+          "run": "base",
+          "step": 18799
+        },
+        {
+          "tokens": 155648000,
+          "bpb": 1.257065,
+          "run": "base",
+          "step": 18999
+        },
+        {
+          "tokens": 157286400,
+          "bpb": 1.253965,
+          "run": "base",
+          "step": 19199
+        },
+        {
+          "tokens": 158924800,
+          "bpb": 1.25474,
+          "run": "base",
+          "step": 19399
+        },
+        {
+          "tokens": 160563200,
+          "bpb": 1.247765,
+          "run": "base",
+          "step": 19599
+        },
+        {
+          "tokens": 162201600,
+          "bpb": 1.246215,
+          "run": "base",
+          "step": 19799
+        },
+        {
+          "tokens": 163840000,
+          "bpb": 1.240015,
+          "run": "base",
+          "step": 19999
+        },
+        {
+          "tokens": 165478400,
+          "bpb": 1.236915,
+          "run": "base",
+          "step": 20199
+        },
+        {
+          "tokens": 167116800,
+          "bpb": 1.23459,
+          "run": "base",
+          "step": 20399
+        },
+        {
+          "tokens": 168755200,
+          "bpb": 1.241565,
+          "run": "base",
+          "step": 20599
+        },
+        {
+          "tokens": 170393600,
+          "bpb": 1.224515,
+          "run": "base",
+          "step": 20799
+        },
+        {
+          "tokens": 172032000,
+          "bpb": 1.226065,
+          "run": "base",
+          "step": 20999
+        },
+        {
+          "tokens": 173670400,
+          "bpb": 1.218315,
+          "run": "base",
+          "step": 21199
+        },
+        {
+          "tokens": 175308800,
+          "bpb": 1.22219,
+          "run": "base",
+          "step": 21399
+        },
+        {
+          "tokens": 176947200,
+          "bpb": 1.21599,
+          "run": "base",
+          "step": 21599
+        },
+        {
+          "tokens": 178585600,
+          "bpb": 1.21599,
+          "run": "base",
+          "step": 21799
+        },
+        {
+          "tokens": 180224000,
+          "bpb": 1.212115,
+          "run": "base",
+          "step": 21999
+        },
+        {
+          "tokens": 181862400,
+          "bpb": 1.205915,
+          "run": "base",
+          "step": 22199
+        },
+        {
+          "tokens": 183500800,
+          "bpb": 1.198165,
+          "run": "base",
+          "step": 22399
+        },
+        {
+          "tokens": 185139200,
+          "bpb": 1.20049,
+          "run": "base",
+          "step": 22599
+        },
+        {
+          "tokens": 186777600,
+          "bpb": 1.195065,
+          "run": "base",
+          "step": 22799
+        },
+        {
+          "tokens": 188416000,
+          "bpb": 1.189639,
+          "run": "base",
+          "step": 22999
+        },
+        {
+          "tokens": 190054400,
+          "bpb": 1.196615,
+          "run": "base",
+          "step": 23199
+        },
+        {
+          "tokens": 191692800,
+          "bpb": 1.188089,
+          "run": "base",
+          "step": 23399
+        },
+        {
+          "tokens": 193331200,
+          "bpb": 1.181889,
+          "run": "base",
+          "step": 23599
+        },
+        {
+          "tokens": 194969600,
+          "bpb": 1.181889,
+          "run": "base",
+          "step": 23799
+        },
+        {
+          "tokens": 196608000,
+          "bpb": 1.177239,
+          "run": "base",
+          "step": 23999
+        },
+        {
+          "tokens": 198246400,
+          "bpb": 1.171039,
+          "run": "base",
+          "step": 24199
+        },
+        {
+          "tokens": 199884800,
+          "bpb": 1.172589,
+          "run": "base",
+          "step": 24399
+        },
+        {
+          "tokens": 201523200,
+          "bpb": 1.175689,
+          "run": "base",
+          "step": 24599
+        },
+        {
+          "tokens": 203161600,
+          "bpb": 1.169489,
+          "run": "base",
+          "step": 24799
+        },
+        {
+          "tokens": 204800000,
+          "bpb": 1.166389,
+          "run": "base",
+          "step": 24999
+        },
+        {
+          "tokens": 206438400,
+          "bpb": 1.165614,
+          "run": "base",
+          "step": 25199
+        },
+        {
+          "tokens": 208076800,
+          "bpb": 1.166389,
+          "run": "base",
+          "step": 25399
+        },
+        {
+          "tokens": 209715200,
+          "bpb": 1.164064,
+          "run": "base",
+          "step": 25599
+        },
+        {
+          "tokens": 211353600,
+          "bpb": 1.167164,
+          "run": "base",
+          "step": 25799
+        },
+        {
+          "tokens": 212992000,
+          "bpb": 1.155539,
+          "run": "base",
+          "step": 25999
+        },
+        {
+          "tokens": 214630400,
+          "bpb": 1.151664,
+          "run": "base",
+          "step": 26199
+        },
+        {
+          "tokens": 216268800,
+          "bpb": 1.153214,
+          "run": "base",
+          "step": 26399
+        },
+        {
+          "tokens": 217907200,
+          "bpb": 1.153214,
+          "run": "base",
+          "step": 26599
+        },
+        {
+          "tokens": 219545600,
+          "bpb": 1.147401,
+          "run": "base",
+          "step": 26799
+        },
+        {
+          "tokens": 221184000,
+          "bpb": 1.145851,
+          "run": "base",
+          "step": 26999
+        },
+        {
+          "tokens": 222822400,
+          "bpb": 1.132289,
+          "run": "base",
+          "step": 27199
+        },
+        {
+          "tokens": 224460800,
+          "bpb": 1.137326,
+          "run": "base",
+          "step": 27399
+        },
+        {
+          "tokens": 226099200,
+          "bpb": 1.137326,
+          "run": "base",
+          "step": 27599
+        },
+        {
+          "tokens": 227737600,
+          "bpb": 1.147014,
+          "run": "base",
+          "step": 27799
+        },
+        {
+          "tokens": 229376000,
+          "bpb": 1.132676,
+          "run": "base",
+          "step": 27999
+        },
+        {
+          "tokens": 231014400,
+          "bpb": 1.142751,
+          "run": "base",
+          "step": 28199
+        },
+        {
+          "tokens": 232652800,
+          "bpb": 1.131901,
+          "run": "base",
+          "step": 28399
+        },
+        {
+          "tokens": 234291200,
+          "bpb": 1.136164,
+          "run": "base",
+          "step": 28599
+        },
+        {
+          "tokens": 235929600,
+          "bpb": 1.129189,
+          "run": "base",
+          "step": 28799
+        },
+        {
+          "tokens": 237568000,
+          "bpb": 1.131126,
+          "run": "base",
+          "step": 28999
+        },
+        {
+          "tokens": 239206400,
+          "bpb": 1.119889,
+          "run": "base",
+          "step": 29199
+        },
+        {
+          "tokens": 240844800,
+          "bpb": 1.119501,
+          "run": "base",
+          "step": 29399
+        },
+        {
+          "tokens": 242483200,
+          "bpb": 1.117564,
+          "run": "base",
+          "step": 29599
+        },
+        {
+          "tokens": 244121600,
+          "bpb": 1.125701,
+          "run": "base",
+          "step": 29799
+        },
+        {
+          "tokens": 245760000,
+          "bpb": 1.113301,
+          "run": "base",
+          "step": 29999
+        },
+        {
+          "tokens": 247398400,
+          "bpb": 1.116401,
+          "run": "base",
+          "step": 30199
+        },
+        {
+          "tokens": 249036800,
+          "bpb": 1.115626,
+          "run": "base",
+          "step": 30399
+        },
+        {
+          "tokens": 250675200,
+          "bpb": 1.107488,
+          "run": "base",
+          "step": 30599
+        },
+        {
+          "tokens": 252313600,
+          "bpb": 1.110201,
+          "run": "base",
+          "step": 30799
+        },
+        {
+          "tokens": 253952000,
+          "bpb": 1.108651,
+          "run": "base",
+          "step": 30999
+        },
+        {
+          "tokens": 255590400,
+          "bpb": 1.105551,
+          "run": "base",
+          "step": 31199
+        },
+        {
+          "tokens": 257228800,
+          "bpb": 1.106713,
+          "run": "base",
+          "step": 31399
+        },
+        {
+          "tokens": 258867200,
+          "bpb": 1.118726,
+          "run": "base",
+          "step": 31599
+        },
+        {
+          "tokens": 260505600,
+          "bpb": 1.102063,
+          "run": "base",
+          "step": 31799
+        },
+        {
+          "tokens": 262144000,
+          "bpb": 1.103226,
+          "run": "base",
+          "step": 31999
+        },
+        {
+          "tokens": 263782400,
+          "bpb": 1.104001,
+          "run": "base",
+          "step": 32199
+        },
+        {
+          "tokens": 265420800,
+          "bpb": 1.108263,
+          "run": "base",
+          "step": 32399
+        },
+        {
+          "tokens": 267059200,
+          "bpb": 1.101676,
+          "run": "base",
+          "step": 32599
+        },
+        {
+          "tokens": 268697600,
+          "bpb": 1.109426,
+          "run": "base",
+          "step": 32799
+        },
+        {
+          "tokens": 270336000,
+          "bpb": 1.104001,
+          "run": "base",
+          "step": 32999
+        },
+        {
+          "tokens": 271974400,
+          "bpb": 1.100126,
+          "run": "base",
+          "step": 33199
+        },
+        {
+          "tokens": 273612800,
+          "bpb": 1.097801,
+          "run": "base",
+          "step": 33399
+        },
+        {
+          "tokens": 275251200,
+          "bpb": 1.101676,
+          "run": "base",
+          "step": 33599
+        },
+        {
+          "tokens": 276889600,
+          "bpb": 1.089276,
+          "run": "base",
+          "step": 33799
+        },
+        {
+          "tokens": 278528000,
+          "bpb": 1.091213,
+          "run": "base",
+          "step": 33999
+        },
+        {
+          "tokens": 280166400,
+          "bpb": 1.092763,
+          "run": "base",
+          "step": 34199
+        },
+        {
+          "tokens": 281804800,
+          "bpb": 1.090826,
+          "run": "base",
+          "step": 34399
+        },
+        {
+          "tokens": 283443200,
+          "bpb": 1.088888,
+          "run": "base",
+          "step": 34599
+        },
+        {
+          "tokens": 285081600,
+          "bpb": 1.103226,
+          "run": "base",
+          "step": 34799
+        },
+        {
+          "tokens": 286720000,
+          "bpb": 1.088113,
+          "run": "base",
+          "step": 34999
+        },
+        {
+          "tokens": 288358400,
+          "bpb": 1.097801,
+          "run": "base",
+          "step": 35199
+        },
+        {
+          "tokens": 289996800,
+          "bpb": 1.088113,
+          "run": "base",
+          "step": 35399
+        },
+        {
+          "tokens": 291635200,
+          "bpb": 1.079201,
+          "run": "base",
+          "step": 35599
+        },
+        {
+          "tokens": 293273600,
+          "bpb": 1.084626,
+          "run": "base",
+          "step": 35799
+        },
+        {
+          "tokens": 294912000,
+          "bpb": 1.086951,
+          "run": "base",
+          "step": 35999
+        },
+        {
+          "tokens": 296550400,
+          "bpb": 1.087338,
+          "run": "base",
+          "step": 36199
+        },
+        {
+          "tokens": 298188800,
+          "bpb": 1.085013,
+          "run": "base",
+          "step": 36399
+        },
+        {
+          "tokens": 299827200,
+          "bpb": 1.083076,
+          "run": "base",
+          "step": 36599
+        },
+        {
+          "tokens": 301465600,
+          "bpb": 1.078426,
+          "run": "base",
+          "step": 36799
+        },
+        {
+          "tokens": 303104000,
+          "bpb": 1.077263,
+          "run": "base",
+          "step": 36999
+        },
+        {
+          "tokens": 304742400,
+          "bpb": 1.081526,
+          "run": "base",
+          "step": 37199
+        },
+        {
+          "tokens": 306380800,
+          "bpb": 1.076488,
+          "run": "base",
+          "step": 37399
+        },
+        {
+          "tokens": 308019200,
+          "bpb": 1.077263,
+          "run": "base",
+          "step": 37599
+        },
+        {
+          "tokens": 309657600,
+          "bpb": 1.075713,
+          "run": "base",
+          "step": 37799
+        },
+        {
+          "tokens": 311296000,
+          "bpb": 1.070288,
+          "run": "base",
+          "step": 37999
+        },
+        {
+          "tokens": 312934400,
+          "bpb": 1.080363,
+          "run": "base",
+          "step": 38199
+        },
+        {
+          "tokens": 314572800,
+          "bpb": 1.072226,
+          "run": "base",
+          "step": 38399
+        },
+        {
+          "tokens": 316211200,
+          "bpb": 1.074551,
+          "run": "base",
+          "step": 38599
+        },
+        {
+          "tokens": 317849600,
+          "bpb": 1.071451,
+          "run": "base",
+          "step": 38799
+        },
+        {
+          "tokens": 319488000,
+          "bpb": 1.070676,
+          "run": "base",
+          "step": 38999
+        },
+        {
+          "tokens": 321126400,
+          "bpb": 1.071838,
+          "run": "base",
+          "step": 39199
+        },
+        {
+          "tokens": 322764800,
+          "bpb": 1.087338,
+          "run": "base",
+          "step": 39399
+        },
+        {
+          "tokens": 324403200,
+          "bpb": 1.069513,
+          "run": "base",
+          "step": 39599
+        },
+        {
+          "tokens": 326041600,
+          "bpb": 1.075713,
+          "run": "base",
+          "step": 39799
+        },
+        {
+          "tokens": 327680000,
+          "bpb": 1.06525,
+          "run": "base",
+          "step": 39999
+        },
+        {
+          "tokens": 329318400,
+          "bpb": 1.064863,
+          "run": "base",
+          "step": 40199
+        },
+        {
+          "tokens": 330956800,
+          "bpb": 1.081526,
+          "run": "base",
+          "step": 40399
+        },
+        {
+          "tokens": 332595200,
+          "bpb": 1.057888,
+          "run": "base",
+          "step": 40599
+        },
+        {
+          "tokens": 334233600,
+          "bpb": 1.060988,
+          "run": "base",
+          "step": 40799
+        },
+        {
+          "tokens": 335872000,
+          "bpb": 1.0575,
+          "run": "base",
+          "step": 40999
+        },
+        {
+          "tokens": 337510400,
+          "bpb": 1.058275,
+          "run": "base",
+          "step": 41199
+        },
+        {
+          "tokens": 339148800,
+          "bpb": 1.061375,
+          "run": "base",
+          "step": 41399
+        },
+        {
+          "tokens": 340787200,
+          "bpb": 1.054788,
+          "run": "base",
+          "step": 41599
+        },
+        {
+          "tokens": 342425600,
+          "bpb": 1.070676,
+          "run": "base",
+          "step": 41799
+        },
+        {
+          "tokens": 344064000,
+          "bpb": 1.062925,
+          "run": "base",
+          "step": 41999
+        },
+        {
+          "tokens": 345702400,
+          "bpb": 1.060213,
+          "run": "base",
+          "step": 42199
+        },
+        {
+          "tokens": 347340800,
+          "bpb": 1.0606,
+          "run": "base",
+          "step": 42399
+        },
+        {
+          "tokens": 348979200,
+          "bpb": 1.054788,
+          "run": "base",
+          "step": 42599
+        },
+        {
+          "tokens": 350617600,
+          "bpb": 1.059825,
+          "run": "base",
+          "step": 42799
+        },
+        {
+          "tokens": 352256000,
+          "bpb": 1.051688,
+          "run": "base",
+          "step": 42999
+        },
+        {
+          "tokens": 353894400,
+          "bpb": 1.0575,
+          "run": "base",
+          "step": 43199
+        },
+        {
+          "tokens": 355532800,
+          "bpb": 1.061375,
+          "run": "base",
+          "step": 43399
+        },
+        {
+          "tokens": 357171200,
+          "bpb": 1.058663,
+          "run": "base",
+          "step": 43599
+        },
+        {
+          "tokens": 358809600,
+          "bpb": 1.06525,
+          "run": "base",
+          "step": 43799
+        },
+        {
+          "tokens": 360448000,
+          "bpb": 1.0482,
+          "run": "base",
+          "step": 43999
+        },
+        {
+          "tokens": 362086400,
+          "bpb": 1.049363,
+          "run": "base",
+          "step": 44199
+        },
+        {
+          "tokens": 363724800,
+          "bpb": 1.049363,
+          "run": "base",
+          "step": 44399
+        },
+        {
+          "tokens": 365363200,
+          "bpb": 1.050913,
+          "run": "base",
+          "step": 44599
+        },
+        {
+          "tokens": 367001600,
+          "bpb": 1.051688,
+          "run": "base",
+          "step": 44799
+        },
+        {
+          "tokens": 368640000,
+          "bpb": 1.047038,
+          "run": "base",
+          "step": 44999
+        },
+        {
+          "tokens": 370278400,
+          "bpb": 1.044325,
+          "run": "base",
+          "step": 45199
+        },
+        {
+          "tokens": 371916800,
+          "bpb": 1.050138,
+          "run": "base",
+          "step": 45399
+        },
+        {
+          "tokens": 373555200,
+          "bpb": 1.044713,
+          "run": "base",
+          "step": 45599
+        },
+        {
+          "tokens": 375193600,
+          "bpb": 1.040063,
+          "run": "base",
+          "step": 45799
+        },
+        {
+          "tokens": 376832000,
+          "bpb": 1.0389,
+          "run": "base",
+          "step": 45999
+        },
+        {
+          "tokens": 378470400,
+          "bpb": 1.042775,
+          "run": "base",
+          "step": 46199
+        },
+        {
+          "tokens": 380108800,
+          "bpb": 1.04045,
+          "run": "base",
+          "step": 46399
+        },
+        {
+          "tokens": 381747200,
+          "bpb": 1.041225,
+          "run": "base",
+          "step": 46599
+        },
+        {
+          "tokens": 383385600,
+          "bpb": 1.04975,
+          "run": "base",
+          "step": 46799
+        },
+        {
+          "tokens": 385024000,
+          "bpb": 1.041225,
+          "run": "base",
+          "step": 46999
+        },
+        {
+          "tokens": 386662400,
+          "bpb": 1.0389,
+          "run": "base",
+          "step": 47199
+        },
+        {
+          "tokens": 388300800,
+          "bpb": 1.044325,
+          "run": "base",
+          "step": 47399
+        },
+        {
+          "tokens": 389939200,
+          "bpb": 1.03735,
+          "run": "base",
+          "step": 47599
+        },
+        {
+          "tokens": 391577600,
+          "bpb": 1.03425,
+          "run": "base",
+          "step": 47799
+        },
+        {
+          "tokens": 393216000,
+          "bpb": 1.044713,
+          "run": "base",
+          "step": 47999
+        },
+        {
+          "tokens": 394854400,
+          "bpb": 1.038125,
+          "run": "base",
+          "step": 48199
+        },
+        {
+          "tokens": 396492800,
+          "bpb": 1.040838,
+          "run": "base",
+          "step": 48399
+        },
+        {
+          "tokens": 398131200,
+          "bpb": 1.04045,
+          "run": "base",
+          "step": 48599
+        },
+        {
+          "tokens": 399769600,
+          "bpb": 1.033863,
+          "run": "base",
+          "step": 48799
+        },
+        {
+          "tokens": 401408000,
+          "bpb": 1.037738,
+          "run": "base",
+          "step": 48999
+        },
+        {
+          "tokens": 403046400,
+          "bpb": 1.03735,
+          "run": "base",
+          "step": 49199
+        },
+        {
+          "tokens": 404684800,
+          "bpb": 1.041613,
+          "run": "base",
+          "step": 49399
+        },
+        {
+          "tokens": 406323200,
+          "bpb": 1.036963,
+          "run": "base",
+          "step": 49599
+        },
+        {
+          "tokens": 407961600,
+          "bpb": 1.033475,
+          "run": "base",
+          "step": 49799
+        },
+        {
+          "tokens": 409600000,
+          "bpb": 1.03735,
+          "run": "base",
+          "step": 49999
+        },
+        {
+          "tokens": 411238400,
+          "bpb": 1.04355,
+          "run": "base",
+          "step": 50199
+        },
+        {
+          "tokens": 412876800,
+          "bpb": 1.031925,
+          "run": "base",
+          "step": 50399
+        },
+        {
+          "tokens": 414515200,
+          "bpb": 1.0358,
+          "run": "base",
+          "step": 50599
+        },
+        {
+          "tokens": 416153600,
+          "bpb": 1.0327,
+          "run": "base",
+          "step": 50799
+        },
+        {
+          "tokens": 417792000,
+          "bpb": 1.031538,
+          "run": "base",
+          "step": 50999
+        },
+        {
+          "tokens": 419430400,
+          "bpb": 1.03425,
+          "run": "base",
+          "step": 51199
+        },
+        {
+          "tokens": 421068800,
+          "bpb": 1.030375,
+          "run": "base",
+          "step": 51399
+        },
+        {
+          "tokens": 422707200,
+          "bpb": 1.03735,
+          "run": "base",
+          "step": 51599
+        },
+        {
+          "tokens": 424345600,
+          "bpb": 1.0358,
+          "run": "base",
+          "step": 51799
+        },
+        {
+          "tokens": 425984000,
+          "bpb": 1.0327,
+          "run": "base",
+          "step": 51999
+        },
+        {
+          "tokens": 427622400,
+          "bpb": 1.031538,
+          "run": "base",
+          "step": 52199
+        },
+        {
+          "tokens": 429260800,
+          "bpb": 1.027662,
+          "run": "base",
+          "step": 52399
+        },
+        {
+          "tokens": 430899200,
+          "bpb": 1.03425,
+          "run": "base",
+          "step": 52599
+        },
+        {
+          "tokens": 432537600,
+          "bpb": 1.036575,
+          "run": "base",
+          "step": 52799
+        },
+        {
+          "tokens": 434176000,
+          "bpb": 1.027662,
+          "run": "base",
+          "step": 52999
+        },
+        {
+          "tokens": 435814400,
+          "bpb": 1.030375,
+          "run": "base",
+          "step": 53199
+        },
+        {
+          "tokens": 437452800,
+          "bpb": 1.026887,
+          "run": "base",
+          "step": 53399
+        },
+        {
+          "tokens": 439091200,
+          "bpb": 1.026887,
+          "run": "base",
+          "step": 53599
+        },
+        {
+          "tokens": 440729600,
+          "bpb": 1.0265,
+          "run": "base",
+          "step": 53799
+        },
+        {
+          "tokens": 442368000,
+          "bpb": 1.027275,
+          "run": "base",
+          "step": 53999
+        },
+        {
+          "tokens": 444006400,
+          "bpb": 1.022237,
+          "run": "base",
+          "step": 54199
+        },
+        {
+          "tokens": 445644800,
+          "bpb": 1.027275,
+          "run": "base",
+          "step": 54399
+        },
+        {
+          "tokens": 447283200,
+          "bpb": 1.022237,
+          "run": "base",
+          "step": 54599
+        },
+        {
+          "tokens": 448921600,
+          "bpb": 1.028438,
+          "run": "base",
+          "step": 54799
+        },
+        {
+          "tokens": 450560000,
+          "bpb": 1.022237,
+          "run": "base",
+          "step": 54999
+        },
+        {
+          "tokens": 452198400,
+          "bpb": 1.02495,
+          "run": "base",
+          "step": 55199
+        },
+        {
+          "tokens": 453836800,
+          "bpb": 1.021075,
+          "run": "base",
+          "step": 55399
+        },
+        {
+          "tokens": 455475200,
+          "bpb": 1.024562,
+          "run": "base",
+          "step": 55599
+        },
+        {
+          "tokens": 457113600,
+          "bpb": 1.040063,
+          "run": "base",
+          "step": 55799
+        },
+        {
+          "tokens": 458752000,
+          "bpb": 1.03115,
+          "run": "base",
+          "step": 55999
+        },
+        {
+          "tokens": 460390400,
+          "bpb": 1.0296,
+          "run": "base",
+          "step": 56199
+        },
+        {
+          "tokens": 462028800,
+          "bpb": 1.035413,
+          "run": "base",
+          "step": 56399
+        },
+        {
+          "tokens": 463667200,
+          "bpb": 1.024175,
+          "run": "base",
+          "step": 56599
+        },
+        {
+          "tokens": 465305600,
+          "bpb": 1.026112,
+          "run": "base",
+          "step": 56799
+        },
+        {
+          "tokens": 466944000,
+          "bpb": 1.021462,
+          "run": "base",
+          "step": 56999
+        },
+        {
+          "tokens": 468582400,
+          "bpb": 1.025337,
+          "run": "base",
+          "step": 57199
+        },
+        {
+          "tokens": 470220800,
+          "bpb": 1.019912,
+          "run": "base",
+          "step": 57399
+        },
+        {
+          "tokens": 471859200,
+          "bpb": 1.022625,
+          "run": "base",
+          "step": 57599
+        },
+        {
+          "tokens": 473497600,
+          "bpb": 1.017587,
+          "run": "base",
+          "step": 57799
+        },
+        {
+          "tokens": 475136000,
+          "bpb": 1.020687,
+          "run": "base",
+          "step": 57999
+        },
+        {
+          "tokens": 476774400,
+          "bpb": 1.033475,
+          "run": "base",
+          "step": 58199
+        },
+        {
+          "tokens": 478412800,
+          "bpb": 1.02495,
+          "run": "base",
+          "step": 58399
+        },
+        {
+          "tokens": 480051200,
+          "bpb": 1.031538,
+          "run": "base",
+          "step": 58599
+        },
+        {
+          "tokens": 481689600,
+          "bpb": 1.014487,
+          "run": "base",
+          "step": 58799
+        },
+        {
+          "tokens": 483328000,
+          "bpb": 1.016812,
+          "run": "base",
+          "step": 58999
+        },
+        {
+          "tokens": 484966400,
+          "bpb": 1.021462,
+          "run": "base",
+          "step": 59199
+        },
+        {
+          "tokens": 486604800,
+          "bpb": 1.02495,
+          "run": "base",
+          "step": 59399
+        },
+        {
+          "tokens": 488243200,
+          "bpb": 1.01875,
+          "run": "base",
+          "step": 59599
+        },
+        {
+          "tokens": 489881600,
+          "bpb": 1.011775,
+          "run": "base",
+          "step": 59799
+        },
+        {
+          "tokens": 491520000,
+          "bpb": 1.019137,
+          "run": "base",
+          "step": 59999
+        },
+        {
+          "tokens": 493158400,
+          "bpb": 1.014487,
+          "run": "base",
+          "step": 60199
+        },
+        {
+          "tokens": 494796800,
+          "bpb": 1.01875,
+          "run": "base",
+          "step": 60399
+        },
+        {
+          "tokens": 496435200,
+          "bpb": 1.0234,
+          "run": "base",
+          "step": 60599
+        },
+        {
+          "tokens": 498073600,
+          "bpb": 1.022237,
+          "run": "base",
+          "step": 60799
+        },
+        {
+          "tokens": 499712000,
+          "bpb": 1.011,
+          "run": "base",
+          "step": 60999
+        },
+        {
+          "tokens": 501350400,
+          "bpb": 1.025337,
+          "run": "base",
+          "step": 61199
+        },
+        {
+          "tokens": 502988800,
+          "bpb": 1.016425,
+          "run": "base",
+          "step": 61399
+        },
+        {
+          "tokens": 504627200,
+          "bpb": 1.00945,
+          "run": "base",
+          "step": 61599
+        },
+        {
+          "tokens": 506265600,
+          "bpb": 1.019912,
+          "run": "base",
+          "step": 61799
+        },
+        {
+          "tokens": 507904000,
+          "bpb": 1.012162,
+          "run": "base",
+          "step": 61999
+        },
+        {
+          "tokens": 509542400,
+          "bpb": 1.017975,
+          "run": "base",
+          "step": 62199
+        },
+        {
+          "tokens": 511180800,
+          "bpb": 1.009062,
+          "run": "base",
+          "step": 62399
+        },
+        {
+          "tokens": 512819200,
+          "bpb": 1.011775,
+          "run": "base",
+          "step": 62599
+        },
+        {
+          "tokens": 514457600,
+          "bpb": 1.008675,
+          "run": "base",
+          "step": 62799
+        },
+        {
+          "tokens": 516096000,
+          "bpb": 1.007512,
+          "run": "base",
+          "step": 62999
+        },
+        {
+          "tokens": 517734400,
+          "bpb": 1.013325,
+          "run": "base",
+          "step": 63199
+        },
+        {
+          "tokens": 519372800,
+          "bpb": 1.008287,
+          "run": "base",
+          "step": 63399
+        },
+        {
+          "tokens": 521011200,
+          "bpb": 1.0141,
+          "run": "base",
+          "step": 63599
+        },
+        {
+          "tokens": 522649600,
+          "bpb": 1.010612,
+          "run": "base",
+          "step": 63799
+        },
+        {
+          "tokens": 524288000,
+          "bpb": 1.011775,
+          "run": "base",
+          "step": 63999
+        },
+        {
+          "tokens": 525926400,
+          "bpb": 1.009837,
+          "run": "base",
+          "step": 64199
+        },
+        {
+          "tokens": 527564800,
+          "bpb": 1.02185,
+          "run": "base",
+          "step": 64399
+        },
+        {
+          "tokens": 529203200,
+          "bpb": 1.010612,
+          "run": "base",
+          "step": 64599
+        },
+        {
+          "tokens": 530841600,
+          "bpb": 1.005962,
+          "run": "base",
+          "step": 64799
+        },
+        {
+          "tokens": 532480000,
+          "bpb": 1.006737,
+          "run": "base",
+          "step": 64999
+        },
+        {
+          "tokens": 534118400,
+          "bpb": 1.005187,
+          "run": "base",
+          "step": 65199
+        },
+        {
+          "tokens": 535756800,
+          "bpb": 1.002862,
+          "run": "base",
+          "step": 65399
+        },
+        {
+          "tokens": 537395200,
+          "bpb": 1.0079,
+          "run": "base",
+          "step": 65599
+        },
+        {
+          "tokens": 539033600,
+          "bpb": 1.003637,
+          "run": "base",
+          "step": 65799
+        },
+        {
+          "tokens": 540672000,
+          "bpb": 0.997437,
+          "run": "base",
+          "step": 65999
+        },
+        {
+          "tokens": 542310400,
+          "bpb": 1.0017,
+          "run": "base",
+          "step": 66199
+        },
+        {
+          "tokens": 543948800,
+          "bpb": 0.996275,
+          "run": "base",
+          "step": 66399
+        },
+        {
+          "tokens": 545587200,
+          "bpb": 0.994337,
+          "run": "base",
+          "step": 66599
+        },
+        {
+          "tokens": 547225600,
+          "bpb": 1.009062,
+          "run": "base",
+          "step": 66799
+        },
+        {
+          "tokens": 548864000,
+          "bpb": 1.000925,
+          "run": "base",
+          "step": 66999
+        },
+        {
+          "tokens": 550502400,
+          "bpb": 1.002862,
+          "run": "base",
+          "step": 67199
+        },
+        {
+          "tokens": 552140800,
+          "bpb": 1.000925,
+          "run": "base",
+          "step": 67399
+        },
+        {
+          "tokens": 553779200,
+          "bpb": 1.002475,
+          "run": "base",
+          "step": 67599
+        },
+        {
+          "tokens": 555417600,
+          "bpb": 0.99705,
+          "run": "base",
+          "step": 67799
+        },
+        {
+          "tokens": 557056000,
+          "bpb": 0.9986,
+          "run": "base",
+          "step": 67999
+        },
+        {
+          "tokens": 558694400,
+          "bpb": 1.004412,
+          "run": "base",
+          "step": 68199
+        },
+        {
+          "tokens": 560332800,
+          "bpb": 0.996662,
+          "run": "base",
+          "step": 68399
+        },
+        {
+          "tokens": 561971200,
+          "bpb": 0.997825,
+          "run": "base",
+          "step": 68599
+        },
+        {
+          "tokens": 563609600,
+          "bpb": 0.996662,
+          "run": "base",
+          "step": 68799
+        },
+        {
+          "tokens": 565248000,
+          "bpb": 1.000537,
+          "run": "base",
+          "step": 68999
+        },
+        {
+          "tokens": 566886400,
+          "bpb": 0.994725,
+          "run": "base",
+          "step": 69199
+        },
+        {
+          "tokens": 568524800,
+          "bpb": 0.994725,
+          "run": "base",
+          "step": 69399
+        },
+        {
+          "tokens": 570163200,
+          "bpb": 0.990075,
+          "run": "base",
+          "step": 69599
+        },
+        {
+          "tokens": 571801600,
+          "bpb": 0.990462,
+          "run": "base",
+          "step": 69799
+        },
+        {
+          "tokens": 573440000,
+          "bpb": 0.988525,
+          "run": "base",
+          "step": 69999
+        },
+        {
+          "tokens": 575078400,
+          "bpb": 0.99395,
+          "run": "base",
+          "step": 70199
+        },
+        {
+          "tokens": 576716800,
+          "bpb": 0.9893,
+          "run": "base",
+          "step": 70399
+        },
+        {
+          "tokens": 578355200,
+          "bpb": 0.988137,
+          "run": "base",
+          "step": 70599
+        },
+        {
+          "tokens": 579993600,
+          "bpb": 0.995887,
+          "run": "base",
+          "step": 70799
+        },
+        {
+          "tokens": 581632000,
+          "bpb": 0.992787,
+          "run": "base",
+          "step": 70999
+        },
+        {
+          "tokens": 583270400,
+          "bpb": 0.992787,
+          "run": "base",
+          "step": 71199
+        },
+        {
+          "tokens": 584908800,
+          "bpb": 0.991625,
+          "run": "base",
+          "step": 71399
+        },
+        {
+          "tokens": 586547200,
+          "bpb": 0.996662,
+          "run": "base",
+          "step": 71599
+        },
+        {
+          "tokens": 588185600,
+          "bpb": 0.9955,
+          "run": "base",
+          "step": 71799
+        },
+        {
+          "tokens": 589824000,
+          "bpb": 0.995112,
+          "run": "base",
+          "step": 71999
+        },
+        {
+          "tokens": 591462400,
+          "bpb": 0.9986,
+          "run": "base",
+          "step": 72199
+        },
+        {
+          "tokens": 593100800,
+          "bpb": 0.997437,
+          "run": "base",
+          "step": 72399
+        },
+        {
+          "tokens": 594739200,
+          "bpb": 0.996275,
+          "run": "base",
+          "step": 72599
+        },
+        {
+          "tokens": 596377600,
+          "bpb": 0.991625,
+          "run": "base",
+          "step": 72799
+        },
+        {
+          "tokens": 598016000,
+          "bpb": 0.983099,
+          "run": "base",
+          "step": 72999
+        },
+        {
+          "tokens": 599654400,
+          "bpb": 0.993562,
+          "run": "base",
+          "step": 73199
+        },
+        {
+          "tokens": 601292800,
+          "bpb": 0.992787,
+          "run": "base",
+          "step": 73399
+        },
+        {
+          "tokens": 602931200,
+          "bpb": 0.9893,
+          "run": "base",
+          "step": 73599
+        },
+        {
+          "tokens": 604569600,
+          "bpb": 0.985424,
+          "run": "base",
+          "step": 73799
+        },
+        {
+          "tokens": 606208000,
+          "bpb": 0.99085,
+          "run": "base",
+          "step": 73999
+        },
+        {
+          "tokens": 607846400,
+          "bpb": 0.983874,
+          "run": "base",
+          "step": 74199
+        },
+        {
+          "tokens": 609484800,
+          "bpb": 0.991237,
+          "run": "base",
+          "step": 74399
+        },
+        {
+          "tokens": 611123200,
+          "bpb": 0.99085,
+          "run": "base",
+          "step": 74599
+        },
+        {
+          "tokens": 612761600,
+          "bpb": 0.982712,
+          "run": "base",
+          "step": 74799
+        },
+        {
+          "tokens": 614400000,
+          "bpb": 0.994725,
+          "run": "base",
+          "step": 74999
+        },
+        {
+          "tokens": 616038400,
+          "bpb": 0.997437,
+          "run": "base",
+          "step": 75199
+        },
+        {
+          "tokens": 617676800,
+          "bpb": 0.983874,
+          "run": "base",
+          "step": 75399
+        },
+        {
+          "tokens": 619315200,
+          "bpb": 0.992787,
+          "run": "base",
+          "step": 75599
+        },
+        {
+          "tokens": 620953600,
+          "bpb": 0.992787,
+          "run": "base",
+          "step": 75799
+        },
+        {
+          "tokens": 622592000,
+          "bpb": 1.001312,
+          "run": "base",
+          "step": 75999
+        },
+        {
+          "tokens": 624230400,
+          "bpb": 0.987362,
+          "run": "base",
+          "step": 76199
+        },
+        {
+          "tokens": 625868800,
+          "bpb": 0.990462,
+          "run": "base",
+          "step": 76399
+        },
+        {
+          "tokens": 627507200,
+          "bpb": 0.98775,
+          "run": "base",
+          "step": 76599
+        },
+        {
+          "tokens": 629145600,
+          "bpb": 0.9924,
+          "run": "base",
+          "step": 76799
+        },
+        {
+          "tokens": 630784000,
+          "bpb": 0.982712,
+          "run": "base",
+          "step": 76999
+        },
+        {
+          "tokens": 632422400,
+          "bpb": 0.999375,
+          "run": "base",
+          "step": 77199
+        },
+        {
+          "tokens": 634060800,
+          "bpb": 0.9893,
+          "run": "base",
+          "step": 77399
+        },
+        {
+          "tokens": 635699200,
+          "bpb": 0.984649,
+          "run": "base",
+          "step": 77599
+        },
+        {
+          "tokens": 637337600,
+          "bpb": 0.985037,
+          "run": "base",
+          "step": 77799
+        },
+        {
+          "tokens": 638976000,
+          "bpb": 0.983099,
+          "run": "base",
+          "step": 77999
+        },
+        {
+          "tokens": 640614400,
+          "bpb": 0.986587,
+          "run": "base",
+          "step": 78199
+        },
+        {
+          "tokens": 642252800,
+          "bpb": 0.974187,
+          "run": "base",
+          "step": 78399
+        },
+        {
+          "tokens": 643891200,
+          "bpb": 0.9986,
+          "run": "base",
+          "step": 78599
+        },
+        {
+          "tokens": 645529600,
+          "bpb": 0.986199,
+          "run": "base",
+          "step": 78799
+        },
+        {
+          "tokens": 647168000,
+          "bpb": 0.988137,
+          "run": "base",
+          "step": 78999
+        },
+        {
+          "tokens": 648806400,
+          "bpb": 1.003637,
+          "run": "base",
+          "step": 79199
+        },
+        {
+          "tokens": 650444800,
+          "bpb": 0.980774,
+          "run": "base",
+          "step": 79399
+        },
+        {
+          "tokens": 652083200,
+          "bpb": 0.994725,
+          "run": "base",
+          "step": 79599
+        },
+        {
+          "tokens": 653721600,
+          "bpb": 0.985037,
+          "run": "base",
+          "step": 79799
+        },
+        {
+          "tokens": 655360000,
+          "bpb": 0.981162,
+          "run": "base",
+          "step": 79999
+        },
+        {
+          "tokens": 656998400,
+          "bpb": 0.988912,
+          "run": "base",
+          "step": 80199
+        },
+        {
+          "tokens": 658636800,
+          "bpb": 0.978449,
+          "run": "base",
+          "step": 80399
+        },
+        {
+          "tokens": 660275200,
+          "bpb": 0.982324,
+          "run": "base",
+          "step": 80599
+        },
+        {
+          "tokens": 661913600,
+          "bpb": 0.981549,
+          "run": "base",
+          "step": 80799
+        },
+        {
+          "tokens": 663552000,
+          "bpb": 0.983874,
+          "run": "base",
+          "step": 80999
+        },
+        {
+          "tokens": 665190400,
+          "bpb": 0.979224,
+          "run": "base",
+          "step": 81199
+        },
+        {
+          "tokens": 666828800,
+          "bpb": 0.982712,
+          "run": "base",
+          "step": 81399
+        },
+        {
+          "tokens": 668467200,
+          "bpb": 0.983874,
+          "run": "base",
+          "step": 81599
+        },
+        {
+          "tokens": 670105600,
+          "bpb": 0.981549,
+          "run": "base",
+          "step": 81799
+        },
+        {
+          "tokens": 671744000,
+          "bpb": 0.977674,
+          "run": "base",
+          "step": 81999
+        },
+        {
+          "tokens": 673382400,
+          "bpb": 0.979612,
+          "run": "base",
+          "step": 82199
+        },
+        {
+          "tokens": 675020800,
+          "bpb": 0.979224,
+          "run": "base",
+          "step": 82399
+        },
+        {
+          "tokens": 676659200,
+          "bpb": 0.984262,
+          "run": "base",
+          "step": 82599
+        },
+        {
+          "tokens": 678297600,
+          "bpb": 0.9893,
+          "run": "base",
+          "step": 82799
+        },
+        {
+          "tokens": 679936000,
+          "bpb": 0.980387,
+          "run": "base",
+          "step": 82999
+        },
+        {
+          "tokens": 681574400,
+          "bpb": 0.989687,
+          "run": "base",
+          "step": 83199
+        },
+        {
+          "tokens": 683212800,
+          "bpb": 0.980387,
+          "run": "base",
+          "step": 83399
+        },
+        {
+          "tokens": 684851200,
+          "bpb": 0.985037,
+          "run": "base",
+          "step": 83599
+        },
+        {
+          "tokens": 686489600,
+          "bpb": 0.982324,
+          "run": "base",
+          "step": 83799
+        },
+        {
+          "tokens": 688128000,
+          "bpb": 0.987362,
+          "run": "base",
+          "step": 83999
+        },
+        {
+          "tokens": 689766400,
+          "bpb": 0.983099,
+          "run": "base",
+          "step": 84199
+        },
+        {
+          "tokens": 691404800,
+          "bpb": 0.979612,
+          "run": "base",
+          "step": 84399
+        },
+        {
+          "tokens": 693043200,
+          "bpb": 0.986974,
+          "run": "base",
+          "step": 84599
+        },
+        {
+          "tokens": 694681600,
+          "bpb": 0.982712,
+          "run": "base",
+          "step": 84799
+        },
+        {
+          "tokens": 696320000,
+          "bpb": 0.980774,
+          "run": "base",
+          "step": 84999
+        },
+        {
+          "tokens": 697958400,
+          "bpb": 0.981162,
+          "run": "base",
+          "step": 85199
+        },
+        {
+          "tokens": 699596800,
+          "bpb": 0.979612,
+          "run": "base",
+          "step": 85399
+        },
+        {
+          "tokens": 701235200,
+          "bpb": 0.976899,
+          "run": "base",
+          "step": 85599
+        },
+        {
+          "tokens": 702873600,
+          "bpb": 0.979612,
+          "run": "base",
+          "step": 85799
+        },
+        {
+          "tokens": 704512000,
+          "bpb": 0.976899,
+          "run": "base",
+          "step": 85999
+        },
+        {
+          "tokens": 706150400,
+          "bpb": 0.975349,
+          "run": "base",
+          "step": 86199
+        },
+        {
+          "tokens": 707788800,
+          "bpb": 0.981549,
+          "run": "base",
+          "step": 86399
+        },
+        {
+          "tokens": 709427200,
+          "bpb": 0.984262,
+          "run": "base",
+          "step": 86599
+        },
+        {
+          "tokens": 711065600,
+          "bpb": 0.982712,
+          "run": "base",
+          "step": 86799
+        },
+        {
+          "tokens": 712704000,
+          "bpb": 0.974962,
+          "run": "base",
+          "step": 86999
+        },
+        {
+          "tokens": 714342400,
+          "bpb": 0.987362,
+          "run": "base",
+          "step": 87199
+        },
+        {
+          "tokens": 715980800,
+          "bpb": 0.980387,
+          "run": "base",
+          "step": 87399
+        },
+        {
+          "tokens": 717619200,
+          "bpb": 0.986587,
+          "run": "base",
+          "step": 87599
+        },
+        {
+          "tokens": 719257600,
+          "bpb": 0.978837,
+          "run": "base",
+          "step": 87799
+        },
+        {
+          "tokens": 720896000,
+          "bpb": 0.966437,
+          "run": "base",
+          "step": 87999
+        },
+        {
+          "tokens": 722534400,
+          "bpb": 0.984649,
+          "run": "base",
+          "step": 88199
+        },
+        {
+          "tokens": 724172800,
+          "bpb": 0.973412,
+          "run": "base",
+          "step": 88399
+        },
+        {
+          "tokens": 725811200,
+          "bpb": 0.975737,
+          "run": "base",
+          "step": 88599
+        },
+        {
+          "tokens": 727449600,
+          "bpb": 0.973024,
+          "run": "base",
+          "step": 88799
+        },
+        {
+          "tokens": 729088000,
+          "bpb": 0.970699,
+          "run": "base",
+          "step": 88999
+        },
+        {
+          "tokens": 730726400,
+          "bpb": 0.966049,
+          "run": "base",
+          "step": 89199
+        },
+        {
+          "tokens": 732364800,
+          "bpb": 0.966824,
+          "run": "base",
+          "step": 89399
+        },
+        {
+          "tokens": 734003200,
+          "bpb": 0.968762,
+          "run": "base",
+          "step": 89599
+        },
+        {
+          "tokens": 735641600,
+          "bpb": 0.969924,
+          "run": "base",
+          "step": 89799
+        },
+        {
+          "tokens": 737280000,
+          "bpb": 0.969924,
+          "run": "base",
+          "step": 89999
+        },
+        {
+          "tokens": 738918400,
+          "bpb": 0.976512,
+          "run": "base",
+          "step": 90199
+        },
+        {
+          "tokens": 740556800,
+          "bpb": 0.977674,
+          "run": "base",
+          "step": 90399
+        },
+        {
+          "tokens": 742195200,
+          "bpb": 0.969924,
+          "run": "base",
+          "step": 90599
+        },
+        {
+          "tokens": 743833600,
+          "bpb": 0.971474,
+          "run": "base",
+          "step": 90799
+        },
+        {
+          "tokens": 745472000,
+          "bpb": 0.969149,
+          "run": "base",
+          "step": 90999
+        },
+        {
+          "tokens": 747110400,
+          "bpb": 0.964499,
+          "run": "base",
+          "step": 91199
+        },
+        {
+          "tokens": 748748800,
+          "bpb": 0.970312,
+          "run": "base",
+          "step": 91399
+        },
+        {
+          "tokens": 750387200,
+          "bpb": 0.974574,
+          "run": "base",
+          "step": 91599
+        },
+        {
+          "tokens": 752025600,
+          "bpb": 0.967212,
+          "run": "base",
+          "step": 91799
+        },
+        {
+          "tokens": 753664000,
+          "bpb": 0.971087,
+          "run": "base",
+          "step": 91999
+        },
+        {
+          "tokens": 755302400,
+          "bpb": 0.969924,
+          "run": "base",
+          "step": 92199
+        },
+        {
+          "tokens": 756940800,
+          "bpb": 0.968762,
+          "run": "base",
+          "step": 92399
+        },
+        {
+          "tokens": 758579200,
+          "bpb": 0.972249,
+          "run": "base",
+          "step": 92599
+        },
+        {
+          "tokens": 760217600,
+          "bpb": 0.979612,
+          "run": "base",
+          "step": 92799
+        },
+        {
+          "tokens": 761856000,
+          "bpb": 0.973024,
+          "run": "base",
+          "step": 92999
+        },
+        {
+          "tokens": 763494400,
+          "bpb": 0.967987,
+          "run": "base",
+          "step": 93199
+        },
+        {
+          "tokens": 765132800,
+          "bpb": 1.027275,
+          "run": "base",
+          "step": 93399
+        },
+        {
+          "tokens": 766771200,
+          "bpb": 0.970312,
+          "run": "base",
+          "step": 93599
+        },
+        {
+          "tokens": 768409600,
+          "bpb": 0.974962,
+          "run": "base",
+          "step": 93799
+        },
+        {
+          "tokens": 770048000,
+          "bpb": 0.971862,
+          "run": "base",
+          "step": 93999
+        },
+        {
+          "tokens": 771686400,
+          "bpb": 0.968762,
+          "run": "base",
+          "step": 94199
+        },
+        {
+          "tokens": 773324800,
+          "bpb": 0.971862,
+          "run": "base",
+          "step": 94399
+        },
+        {
+          "tokens": 774963200,
+          "bpb": 0.971862,
+          "run": "base",
+          "step": 94599
+        },
+        {
+          "tokens": 776601600,
+          "bpb": 0.969924,
+          "run": "base",
+          "step": 94799
+        },
+        {
+          "tokens": 778240000,
+          "bpb": 1.066413,
+          "run": "base",
+          "step": 94999
+        },
+        {
+          "tokens": 779878400,
+          "bpb": 0.975737,
+          "run": "base",
+          "step": 95199
+        },
+        {
+          "tokens": 781516800,
+          "bpb": 0.986199,
+          "run": "base",
+          "step": 95399
+        },
+        {
+          "tokens": 783155200,
+          "bpb": 0.996275,
+          "run": "base",
+          "step": 95599
+        },
+        {
+          "tokens": 784793600,
+          "bpb": 0.976124,
+          "run": "base",
+          "step": 95799
+        },
+        {
+          "tokens": 786432000,
+          "bpb": 0.970699,
+          "run": "base",
+          "step": 95999
+        },
+        {
+          "tokens": 788070400,
+          "bpb": 0.979612,
+          "run": "base",
+          "step": 96199
+        },
+        {
+          "tokens": 789708800,
+          "bpb": 0.972637,
+          "run": "base",
+          "step": 96399
+        },
+        {
+          "tokens": 791347200,
+          "bpb": 0.973024,
+          "run": "base",
+          "step": 96599
+        },
+        {
+          "tokens": 792985600,
+          "bpb": 0.981162,
+          "run": "base",
+          "step": 96799
+        },
+        {
+          "tokens": 794624000,
+          "bpb": 0.984262,
+          "run": "base",
+          "step": 96999
+        },
+        {
+          "tokens": 796262400,
+          "bpb": 0.992012,
+          "run": "base",
+          "step": 97199
+        },
+        {
+          "tokens": 797900800,
+          "bpb": 0.972637,
+          "run": "base",
+          "step": 97399
+        },
+        {
+          "tokens": 799539200,
+          "bpb": 0.977287,
+          "run": "base",
+          "step": 97599
+        },
+        {
+          "tokens": 801177600,
+          "bpb": 0.975737,
+          "run": "base",
+          "step": 97799
+        },
+        {
+          "tokens": 802816000,
+          "bpb": 0.972637,
+          "run": "base",
+          "step": 97999
+        },
+        {
+          "tokens": 804454400,
+          "bpb": 0.978837,
+          "run": "base",
+          "step": 98199
+        },
+        {
+          "tokens": 806092800,
+          "bpb": 0.982712,
+          "run": "base",
+          "step": 98399
+        },
+        {
+          "tokens": 807731200,
+          "bpb": 0.978062,
+          "run": "base",
+          "step": 98599
+        },
+        {
+          "tokens": 809369600,
+          "bpb": 0.963724,
+          "run": "base",
+          "step": 98799
+        },
+        {
+          "tokens": 811008000,
+          "bpb": 0.967987,
+          "run": "base",
+          "step": 98999
+        },
+        {
+          "tokens": 812646400,
+          "bpb": 0.970699,
+          "run": "base",
+          "step": 99199
+        },
+        {
+          "tokens": 814284800,
+          "bpb": 0.978062,
+          "run": "base",
+          "step": 99399
+        },
+        {
+          "tokens": 815923200,
+          "bpb": 0.978062,
+          "run": "base",
+          "step": 99599
+        },
+        {
+          "tokens": 817561600,
+          "bpb": 0.974962,
+          "run": "base",
+          "step": 99799
+        },
+        {
+          "tokens": 819200000,
+          "bpb": 0.969537,
+          "run": "base",
+          "step": 99999
+        },
+        {
+          "tokens": 820838400,
+          "bpb": 0.983099,
+          "run": "base",
+          "step": 100199
+        },
+        {
+          "tokens": 822476800,
+          "bpb": 0.977674,
+          "run": "base",
+          "step": 100399
+        },
+        {
+          "tokens": 824115200,
+          "bpb": 0.972249,
+          "run": "base",
+          "step": 100599
+        },
+        {
+          "tokens": 825753600,
+          "bpb": 0.972249,
+          "run": "base",
+          "step": 100799
+        },
+        {
+          "tokens": 827392000,
+          "bpb": 0.974574,
+          "run": "base",
+          "step": 100999
+        },
+        {
+          "tokens": 829030400,
+          "bpb": 0.977287,
+          "run": "base",
+          "step": 101199
+        },
+        {
+          "tokens": 830668800,
+          "bpb": 0.976899,
+          "run": "base",
+          "step": 101399
+        },
+        {
+          "tokens": 832307200,
+          "bpb": 0.968762,
+          "run": "base",
+          "step": 101599
+        },
+        {
+          "tokens": 833945600,
+          "bpb": 0.970699,
+          "run": "base",
+          "step": 101799
+        },
+        {
+          "tokens": 835584000,
+          "bpb": 0.971862,
+          "run": "base",
+          "step": 101999
+        },
+        {
+          "tokens": 837222400,
+          "bpb": 0.963337,
+          "run": "base",
+          "step": 102199
+        },
+        {
+          "tokens": 838860800,
+          "bpb": 0.983099,
+          "run": "base",
+          "step": 102399
+        },
+        {
+          "tokens": 840499200,
+          "bpb": 0.971087,
+          "run": "base",
+          "step": 102599
+        },
+        {
+          "tokens": 842137600,
+          "bpb": 0.958687,
+          "run": "base",
+          "step": 102799
+        },
+        {
+          "tokens": 843776000,
+          "bpb": 0.959849,
+          "run": "base",
+          "step": 102999
+        },
+        {
+          "tokens": 845414400,
+          "bpb": 0.969924,
+          "run": "base",
+          "step": 103199
+        },
+        {
+          "tokens": 847052800,
+          "bpb": 0.967212,
+          "run": "base",
+          "step": 103399
+        },
+        {
+          "tokens": 848691200,
+          "bpb": 0.957912,
+          "run": "base",
+          "step": 103599
+        },
+        {
+          "tokens": 850329600,
+          "bpb": 0.972637,
+          "run": "base",
+          "step": 103799
+        },
+        {
+          "tokens": 851968000,
+          "bpb": 0.962949,
+          "run": "base",
+          "step": 103999
+        },
+        {
+          "tokens": 853606400,
+          "bpb": 0.964499,
+          "run": "base",
+          "step": 104199
+        },
+        {
+          "tokens": 855244800,
+          "bpb": 0.968374,
+          "run": "base",
+          "step": 104399
+        },
+        {
+          "tokens": 856883200,
+          "bpb": 0.99395,
+          "run": "base",
+          "step": 104599
+        },
+        {
+          "tokens": 858521600,
+          "bpb": 0.964112,
+          "run": "base",
+          "step": 104799
+        },
+        {
+          "tokens": 860160000,
+          "bpb": 0.968374,
+          "run": "base",
+          "step": 104999
+        },
+        {
+          "tokens": 861798400,
+          "bpb": 0.966824,
+          "run": "base",
+          "step": 105199
+        },
+        {
+          "tokens": 863436800,
+          "bpb": 0.973799,
+          "run": "base",
+          "step": 105399
+        },
+        {
+          "tokens": 865075200,
+          "bpb": 0.969149,
+          "run": "base",
+          "step": 105599
+        },
+        {
+          "tokens": 866713600,
+          "bpb": 0.959074,
+          "run": "base",
+          "step": 105799
+        },
+        {
+          "tokens": 868352000,
+          "bpb": 0.972637,
+          "run": "base",
+          "step": 105999
+        },
+        {
+          "tokens": 869990400,
+          "bpb": 0.969537,
+          "run": "base",
+          "step": 106199
+        },
+        {
+          "tokens": 871628800,
+          "bpb": 0.960237,
+          "run": "base",
+          "step": 106399
+        },
+        {
+          "tokens": 873267200,
+          "bpb": 0.962174,
+          "run": "base",
+          "step": 106599
+        },
+        {
+          "tokens": 874905600,
+          "bpb": 0.957524,
+          "run": "base",
+          "step": 106799
+        },
+        {
+          "tokens": 876544000,
+          "bpb": 0.964887,
+          "run": "base",
+          "step": 106999
+        },
+        {
+          "tokens": 878182400,
+          "bpb": 0.960624,
+          "run": "base",
+          "step": 107199
+        },
+        {
+          "tokens": 879820800,
+          "bpb": 0.962174,
+          "run": "base",
+          "step": 107399
+        },
+        {
+          "tokens": 881459200,
+          "bpb": 0.983487,
+          "run": "base",
+          "step": 107599
+        },
+        {
+          "tokens": 883097600,
+          "bpb": 0.970699,
+          "run": "base",
+          "step": 107799
+        },
+        {
+          "tokens": 884736000,
+          "bpb": 0.960624,
+          "run": "base",
+          "step": 107999
+        },
+        {
+          "tokens": 886374400,
+          "bpb": 0.965662,
+          "run": "base",
+          "step": 108199
+        },
+        {
+          "tokens": 888012800,
+          "bpb": 0.966824,
+          "run": "base",
+          "step": 108399
+        },
+        {
+          "tokens": 889651200,
+          "bpb": 0.966824,
+          "run": "base",
+          "step": 108599
+        },
+        {
+          "tokens": 891289600,
+          "bpb": 0.959462,
+          "run": "base",
+          "step": 108799
+        },
+        {
+          "tokens": 892928000,
+          "bpb": 0.966049,
+          "run": "base",
+          "step": 108999
+        },
+        {
+          "tokens": 894566400,
+          "bpb": 0.965662,
+          "run": "base",
+          "step": 109199
+        },
+        {
+          "tokens": 896204800,
+          "bpb": 0.964112,
+          "run": "base",
+          "step": 109399
+        },
+        {
+          "tokens": 897843200,
+          "bpb": 0.961787,
+          "run": "base",
+          "step": 109599
+        },
+        {
+          "tokens": 899481600,
+          "bpb": 0.964112,
+          "run": "base",
+          "step": 109799
+        },
+        {
+          "tokens": 901120000,
+          "bpb": 0.962562,
+          "run": "base",
+          "step": 109999
+        },
+        {
+          "tokens": 902758400,
+          "bpb": 0.968374,
+          "run": "base",
+          "step": 110199
+        },
+        {
+          "tokens": 904396800,
+          "bpb": 0.952874,
+          "run": "base",
+          "step": 110399
+        },
+        {
+          "tokens": 906035200,
+          "bpb": 0.961012,
+          "run": "base",
+          "step": 110599
+        },
+        {
+          "tokens": 907673600,
+          "bpb": 0.950937,
+          "run": "base",
+          "step": 110799
+        },
+        {
+          "tokens": 909312000,
+          "bpb": 0.969149,
+          "run": "base",
+          "step": 110999
+        },
+        {
+          "tokens": 910950400,
+          "bpb": 0.960237,
+          "run": "base",
+          "step": 111199
+        },
+        {
+          "tokens": 912588800,
+          "bpb": 0.953649,
+          "run": "base",
+          "step": 111399
+        },
+        {
+          "tokens": 914227200,
+          "bpb": 0.952099,
+          "run": "base",
+          "step": 111599
+        },
+        {
+          "tokens": 915865600,
+          "bpb": 0.974187,
+          "run": "base",
+          "step": 111799
+        },
+        {
+          "tokens": 917504000,
+          "bpb": 0.966049,
+          "run": "base",
+          "step": 111999
+        },
+        {
+          "tokens": 919142400,
+          "bpb": 0.963724,
+          "run": "base",
+          "step": 112199
+        },
+        {
+          "tokens": 920780800,
+          "bpb": 0.964499,
+          "run": "base",
+          "step": 112399
+        },
+        {
+          "tokens": 922419200,
+          "bpb": 0.964887,
+          "run": "base",
+          "step": 112599
+        },
+        {
+          "tokens": 924057600,
+          "bpb": 0.964887,
+          "run": "base",
+          "step": 112799
+        },
+        {
+          "tokens": 925696000,
+          "bpb": 0.955199,
+          "run": "base",
+          "step": 112999
+        },
+        {
+          "tokens": 927334400,
+          "bpb": 0.956362,
+          "run": "base",
+          "step": 113199
+        },
+        {
+          "tokens": 928972800,
+          "bpb": 0.952099,
+          "run": "base",
+          "step": 113399
+        },
+        {
+          "tokens": 930611200,
+          "bpb": 0.950937,
+          "run": "base",
+          "step": 113599
+        },
+        {
+          "tokens": 932249600,
+          "bpb": 0.959462,
+          "run": "base",
+          "step": 113799
+        },
+        {
+          "tokens": 933888000,
+          "bpb": 0.957912,
+          "run": "base",
+          "step": 113999
+        },
+        {
+          "tokens": 935526400,
+          "bpb": 0.960237,
+          "run": "base",
+          "step": 114199
+        },
+        {
+          "tokens": 937164800,
+          "bpb": 0.960237,
+          "run": "base",
+          "step": 114399
+        },
+        {
+          "tokens": 938803200,
+          "bpb": 0.963337,
+          "run": "base",
+          "step": 114599
+        },
+        {
+          "tokens": 940441600,
+          "bpb": 0.962949,
+          "run": "base",
+          "step": 114799
+        },
+        {
+          "tokens": 942080000,
+          "bpb": 0.966824,
+          "run": "base",
+          "step": 114999
+        },
+        {
+          "tokens": 943718400,
+          "bpb": 0.956749,
+          "run": "base",
+          "step": 115199
+        },
+        {
+          "tokens": 945356800,
+          "bpb": 0.951324,
+          "run": "base",
+          "step": 115399
+        },
+        {
+          "tokens": 946995200,
+          "bpb": 0.947062,
+          "run": "base",
+          "step": 115599
+        },
+        {
+          "tokens": 948633600,
+          "bpb": 0.959074,
+          "run": "base",
+          "step": 115799
+        },
+        {
+          "tokens": 950272000,
+          "bpb": 0.949387,
+          "run": "base",
+          "step": 115999
+        },
+        {
+          "tokens": 951910400,
+          "bpb": 0.947449,
+          "run": "base",
+          "step": 116199
+        },
+        {
+          "tokens": 953548800,
+          "bpb": 0.957137,
+          "run": "base",
+          "step": 116399
+        },
+        {
+          "tokens": 955187200,
+          "bpb": 0.947062,
+          "run": "base",
+          "step": 116599
+        },
+        {
+          "tokens": 956825600,
+          "bpb": 0.953649,
+          "run": "base",
+          "step": 116799
+        },
+        {
+          "tokens": 958464000,
+          "bpb": 0.962949,
+          "run": "base",
+          "step": 116999
+        },
+        {
+          "tokens": 960102400,
+          "bpb": 0.957912,
+          "run": "base",
+          "step": 117199
+        },
+        {
+          "tokens": 961740800,
+          "bpb": 0.965274,
+          "run": "base",
+          "step": 117399
+        },
+        {
+          "tokens": 963379200,
+          "bpb": 0.954037,
+          "run": "base",
+          "step": 117599
+        },
+        {
+          "tokens": 965017600,
+          "bpb": 0.950549,
+          "run": "base",
+          "step": 117799
+        },
+        {
+          "tokens": 966656000,
+          "bpb": 0.960624,
+          "run": "base",
+          "step": 117999
+        },
+        {
+          "tokens": 968294400,
+          "bpb": 0.963337,
+          "run": "base",
+          "step": 118199
+        },
+        {
+          "tokens": 969932800,
+          "bpb": 0.960624,
+          "run": "base",
+          "step": 118399
+        },
+        {
+          "tokens": 971571200,
+          "bpb": 0.951712,
+          "run": "base",
+          "step": 118599
+        },
+        {
+          "tokens": 973209600,
+          "bpb": 0.958687,
+          "run": "base",
+          "step": 118799
+        },
+        {
+          "tokens": 974848000,
+          "bpb": 0.957912,
+          "run": "base",
+          "step": 118999
+        },
+        {
+          "tokens": 976486400,
+          "bpb": 0.977287,
+          "run": "base",
+          "step": 119199
+        },
+        {
+          "tokens": 978124800,
+          "bpb": 0.947449,
+          "run": "base",
+          "step": 119399
+        },
+        {
+          "tokens": 979763200,
+          "bpb": 0.952487,
+          "run": "base",
+          "step": 119599
+        },
+        {
+          "tokens": 981401600,
+          "bpb": 0.950162,
+          "run": "base",
+          "step": 119799
+        },
+        {
+          "tokens": 983040000,
+          "bpb": 0.955199,
+          "run": "base",
+          "step": 119999
+        },
+        {
+          "tokens": 984678400,
+          "bpb": 0.958687,
+          "run": "base",
+          "step": 120199
+        },
+        {
+          "tokens": 986316800,
+          "bpb": 0.953262,
+          "run": "base",
+          "step": 120399
+        },
+        {
+          "tokens": 987955200,
+          "bpb": 0.952099,
+          "run": "base",
+          "step": 120599
+        },
+        {
+          "tokens": 989593600,
+          "bpb": 0.955974,
+          "run": "base",
+          "step": 120799
+        },
+        {
+          "tokens": 991232000,
+          "bpb": 0.991237,
+          "run": "base",
+          "step": 120999
+        },
+        {
+          "tokens": 992870400,
+          "bpb": 0.951712,
+          "run": "base",
+          "step": 121199
+        },
+        {
+          "tokens": 994508800,
+          "bpb": 0.958687,
+          "run": "base",
+          "step": 121399
+        },
+        {
+          "tokens": 996147200,
+          "bpb": 0.952099,
+          "run": "base",
+          "step": 121599
+        },
+        {
+          "tokens": 997785600,
+          "bpb": 0.951712,
+          "run": "base",
+          "step": 121799
+        },
+        {
+          "tokens": 999424000,
+          "bpb": 0.952099,
+          "run": "base",
+          "step": 121999
+        },
+        {
+          "tokens": 1001062400,
+          "bpb": 0.964887,
+          "run": "base",
+          "step": 122199
+        },
+        {
+          "tokens": 1002700800,
+          "bpb": 0.965274,
+          "run": "base",
+          "step": 122399
+        },
+        {
+          "tokens": 1004339200,
+          "bpb": 0.999762,
+          "run": "base",
+          "step": 122599
+        },
+        {
+          "tokens": 1005977600,
+          "bpb": 0.952874,
+          "run": "base",
+          "step": 122799
+        },
+        {
+          "tokens": 1007616000,
+          "bpb": 0.955199,
+          "run": "base",
+          "step": 122999
+        },
+        {
+          "tokens": 1009254400,
+          "bpb": 0.966049,
+          "run": "base",
+          "step": 123199
+        },
+        {
+          "tokens": 1010892800,
+          "bpb": 0.953649,
+          "run": "base",
+          "step": 123399
+        },
+        {
+          "tokens": 1012531200,
+          "bpb": 0.954812,
+          "run": "base",
+          "step": 123599
+        },
+        {
+          "tokens": 1014169600,
+          "bpb": 0.968374,
+          "run": "base",
+          "step": 123799
+        },
+        {
+          "tokens": 1015808000,
+          "bpb": 0.946287,
+          "run": "base",
+          "step": 123999
+        },
+        {
+          "tokens": 1017446400,
+          "bpb": 0.957137,
+          "run": "base",
+          "step": 124199
+        },
+        {
+          "tokens": 1019084800,
+          "bpb": 0.948612,
+          "run": "base",
+          "step": 124399
+        },
+        {
+          "tokens": 1020723200,
+          "bpb": 0.969924,
+          "run": "base",
+          "step": 124599
+        },
+        {
+          "tokens": 1022361600,
+          "bpb": 0.964887,
+          "run": "base",
+          "step": 124799
+        },
+        {
+          "tokens": 1024000000,
+          "bpb": 0.964112,
+          "run": "base",
+          "step": 124999
+        },
+        {
+          "tokens": 1025638400,
+          "bpb": 0.967212,
+          "run": "base",
+          "step": 125199
+        },
+        {
+          "tokens": 1027276800,
+          "bpb": 0.964887,
+          "run": "base",
+          "step": 125399
+        },
+        {
+          "tokens": 1028915200,
+          "bpb": 0.963724,
+          "run": "base",
+          "step": 125599
+        },
+        {
+          "tokens": 1030553600,
+          "bpb": 0.956749,
+          "run": "base",
+          "step": 125799
+        },
+        {
+          "tokens": 1032192000,
+          "bpb": 0.958299,
+          "run": "base",
+          "step": 125999
+        },
+        {
+          "tokens": 1033830400,
+          "bpb": 0.947449,
+          "run": "base",
+          "step": 126199
+        },
+        {
+          "tokens": 1035468800,
+          "bpb": 0.963337,
+          "run": "base",
+          "step": 126399
+        },
+        {
+          "tokens": 1037107200,
+          "bpb": 0.968374,
+          "run": "base",
+          "step": 126599
+        },
+        {
+          "tokens": 1038745600,
+          "bpb": 0.953649,
+          "run": "base",
+          "step": 126799
+        },
+        {
+          "tokens": 1040384000,
+          "bpb": 0.949774,
+          "run": "base",
+          "step": 126999
+        },
+        {
+          "tokens": 1042022400,
+          "bpb": 0.949774,
+          "run": "base",
+          "step": 127199
+        },
+        {
+          "tokens": 1043660800,
+          "bpb": 0.948999,
+          "run": "base",
+          "step": 127399
+        },
+        {
+          "tokens": 1045299200,
+          "bpb": 0.950937,
+          "run": "base",
+          "step": 127599
+        },
+        {
+          "tokens": 1046937600,
+          "bpb": 0.951712,
+          "run": "base",
+          "step": 127799
+        },
+        {
+          "tokens": 1048576000,
+          "bpb": 0.961012,
+          "run": "base",
+          "step": 127999
+        },
+        {
+          "tokens": 1050214400,
+          "bpb": 2.004174,
+          "run": "base",
+          "step": 128199
+        },
+        {
+          "tokens": 1051852800,
+          "bpb": 0.959462,
+          "run": "base",
+          "step": 128399
+        },
+        {
+          "tokens": 1053491200,
+          "bpb": 0.954812,
+          "run": "base",
+          "step": 128599
+        },
+        {
+          "tokens": 1055129600,
+          "bpb": 0.972637,
+          "run": "base",
+          "step": 128799
+        },
+        {
+          "tokens": 1056768000,
+          "bpb": 0.993562,
+          "run": "base",
+          "step": 128999
+        },
+        {
+          "tokens": 1058406400,
+          "bpb": 0.968762,
+          "run": "base",
+          "step": 129199
+        },
+        {
+          "tokens": 1060044800,
+          "bpb": 0.956362,
+          "run": "base",
+          "step": 129399
+        },
+        {
+          "tokens": 1061683200,
+          "bpb": 0.949387,
+          "run": "base",
+          "step": 129599
+        },
+        {
+          "tokens": 1063321600,
+          "bpb": 0.955974,
+          "run": "base",
+          "step": 129799
+        },
+        {
+          "tokens": 1064960000,
+          "bpb": 0.959462,
+          "run": "base",
+          "step": 129999
+        },
+        {
+          "tokens": 1066598400,
+          "bpb": 0.954037,
+          "run": "base",
+          "step": 130199
+        },
+        {
+          "tokens": 1068236800,
+          "bpb": 0.953262,
+          "run": "base",
+          "step": 130399
+        },
+        {
+          "tokens": 1069875200,
+          "bpb": 0.963724,
+          "run": "base",
+          "step": 130599
+        },
+        {
+          "tokens": 1071513600,
+          "bpb": 0.956362,
+          "run": "base",
+          "step": 130799
+        },
+        {
+          "tokens": 1073152000,
+          "bpb": 0.960237,
+          "run": "base",
+          "step": 130999
+        },
+        {
+          "tokens": 1074790400,
+          "bpb": 1.045488,
+          "run": "base",
+          "step": 131199
+        },
+        {
+          "tokens": 1076428800,
+          "bpb": 0.946287,
+          "run": "base",
+          "step": 131399
+        },
+        {
+          "tokens": 1078067200,
+          "bpb": 0.949387,
+          "run": "base",
+          "step": 131599
+        },
+        {
+          "tokens": 1079705600,
+          "bpb": 0.941249,
+          "run": "base",
+          "step": 131799
+        },
+        {
+          "tokens": 1081344000,
+          "bpb": 0.959462,
+          "run": "base",
+          "step": 131999
+        },
+        {
+          "tokens": 1082982400,
+          "bpb": 0.949774,
+          "run": "base",
+          "step": 132199
+        },
+        {
+          "tokens": 1084620800,
+          "bpb": 0.957137,
+          "run": "base",
+          "step": 132399
+        },
+        {
+          "tokens": 1086259200,
+          "bpb": 0.955199,
+          "run": "base",
+          "step": 132599
+        },
+        {
+          "tokens": 1087897600,
+          "bpb": 0.948999,
+          "run": "base",
+          "step": 132799
+        },
+        {
+          "tokens": 1089536000,
+          "bpb": 0.953262,
+          "run": "base",
+          "step": 132999
+        },
+        {
+          "tokens": 1091174400,
+          "bpb": 0.946674,
+          "run": "base",
+          "step": 133199
+        },
+        {
+          "tokens": 1092812800,
+          "bpb": 0.957137,
+          "run": "base",
+          "step": 133399
+        },
+        {
+          "tokens": 1094451200,
+          "bpb": 0.945899,
+          "run": "base",
+          "step": 133599
+        },
+        {
+          "tokens": 1096089600,
+          "bpb": 0.943961,
+          "run": "base",
+          "step": 133799
+        },
+        {
+          "tokens": 1097728000,
+          "bpb": 0.953649,
+          "run": "base",
+          "step": 133999
+        },
+        {
+          "tokens": 1099366400,
+          "bpb": 0.974187,
+          "run": "base",
+          "step": 134199
+        },
+        {
+          "tokens": 1101004800,
+          "bpb": 0.942411,
+          "run": "base",
+          "step": 134399
+        },
+        {
+          "tokens": 1102643200,
+          "bpb": 0.949387,
+          "run": "base",
+          "step": 134599
+        },
+        {
+          "tokens": 1104281600,
+          "bpb": 0.951324,
+          "run": "base",
+          "step": 134799
+        },
+        {
+          "tokens": 1105920000,
+          "bpb": 0.947449,
+          "run": "base",
+          "step": 134999
+        },
+        {
+          "tokens": 1107558400,
+          "bpb": 0.955974,
+          "run": "base",
+          "step": 135199
+        },
+        {
+          "tokens": 1109196800,
+          "bpb": 0.961012,
+          "run": "base",
+          "step": 135399
+        },
+        {
+          "tokens": 1110835200,
+          "bpb": 0.949387,
+          "run": "base",
+          "step": 135599
+        },
+        {
+          "tokens": 1112473600,
+          "bpb": 0.947449,
+          "run": "base",
+          "step": 135799
+        },
+        {
+          "tokens": 1114112000,
+          "bpb": 0.956362,
+          "run": "base",
+          "step": 135999
+        },
+        {
+          "tokens": 1115750400,
+          "bpb": 0.943961,
+          "run": "base",
+          "step": 136199
+        },
+        {
+          "tokens": 1117388800,
+          "bpb": 0.945899,
+          "run": "base",
+          "step": 136399
+        },
+        {
+          "tokens": 1119027200,
+          "bpb": 0.942024,
+          "run": "base",
+          "step": 136599
+        },
+        {
+          "tokens": 1120665600,
+          "bpb": 0.948224,
+          "run": "base",
+          "step": 136799
+        },
+        {
+          "tokens": 1122304000,
+          "bpb": 0.968762,
+          "run": "base",
+          "step": 136999
+        },
+        {
+          "tokens": 1123942400,
+          "bpb": 0.968762,
+          "run": "base",
+          "step": 137199
+        },
+        {
+          "tokens": 1125580800,
+          "bpb": 0.963724,
+          "run": "base",
+          "step": 137399
+        },
+        {
+          "tokens": 1127219200,
+          "bpb": 0.947837,
+          "run": "base",
+          "step": 137599
+        },
+        {
+          "tokens": 1128857600,
+          "bpb": 0.957912,
+          "run": "base",
+          "step": 137799
+        },
+        {
+          "tokens": 1130496000,
+          "bpb": 1.0141,
+          "run": "base",
+          "step": 137999
+        },
+        {
+          "tokens": 1132134400,
+          "bpb": 1.043938,
+          "run": "base",
+          "step": 138199
+        },
+        {
+          "tokens": 1133772800,
+          "bpb": 0.962949,
+          "run": "base",
+          "step": 138399
+        },
+        {
+          "tokens": 1135411200,
+          "bpb": 1.049363,
+          "run": "base",
+          "step": 138599
+        },
+        {
+          "tokens": 1137049600,
+          "bpb": 0.980387,
+          "run": "base",
+          "step": 138799
+        },
+        {
+          "tokens": 1138688000,
+          "bpb": 0.967599,
+          "run": "base",
+          "step": 138999
+        },
+        {
+          "tokens": 1140326400,
+          "bpb": 0.956749,
+          "run": "base",
+          "step": 139199
+        },
+        {
+          "tokens": 1141964800,
+          "bpb": 0.981162,
+          "run": "base",
+          "step": 139399
+        },
+        {
+          "tokens": 1143603200,
+          "bpb": 0.942799,
+          "run": "base",
+          "step": 139599
+        },
+        {
+          "tokens": 1145241600,
+          "bpb": 0.959849,
+          "run": "base",
+          "step": 139799
+        },
+        {
+          "tokens": 1146880000,
+          "bpb": 0.974187,
+          "run": "base",
+          "step": 139999
+        },
+        {
+          "tokens": 1148518400,
+          "bpb": 0.951324,
+          "run": "base",
+          "step": 140199
+        },
+        {
+          "tokens": 1150156800,
+          "bpb": 0.971474,
+          "run": "base",
+          "step": 140399
+        },
+        {
+          "tokens": 1151795200,
+          "bpb": 0.981162,
+          "run": "base",
+          "step": 140599
+        },
+        {
+          "tokens": 1153433600,
+          "bpb": 0.964887,
+          "run": "base",
+          "step": 140799
+        },
+        {
+          "tokens": 1155072000,
+          "bpb": 0.946287,
+          "run": "base",
+          "step": 140999
+        },
+        {
+          "tokens": 1156710400,
+          "bpb": 0.943961,
+          "run": "base",
+          "step": 141199
+        },
+        {
+          "tokens": 1158348800,
+          "bpb": 0.958687,
+          "run": "base",
+          "step": 141399
+        },
+        {
+          "tokens": 1159987200,
+          "bpb": 0.938536,
+          "run": "base",
+          "step": 141599
+        },
+        {
+          "tokens": 1161625600,
+          "bpb": 0.943574,
+          "run": "base",
+          "step": 141799
+        },
+        {
+          "tokens": 1163264000,
+          "bpb": 0.979224,
+          "run": "base",
+          "step": 141999
+        },
+        {
+          "tokens": 1164902400,
+          "bpb": 0.956362,
+          "run": "base",
+          "step": 142199
+        },
+        {
+          "tokens": 1166540800,
+          "bpb": 0.950937,
+          "run": "base",
+          "step": 142399
+        },
+        {
+          "tokens": 1168179200,
+          "bpb": 0.961012,
+          "run": "base",
+          "step": 142599
+        },
+        {
+          "tokens": 1169817600,
+          "bpb": 0.944736,
+          "run": "base",
+          "step": 142799
+        },
+        {
+          "tokens": 1171456000,
+          "bpb": 0.961399,
+          "run": "base",
+          "step": 142999
+        },
+        {
+          "tokens": 1173094400,
+          "bpb": 0.952487,
+          "run": "base",
+          "step": 143199
+        },
+        {
+          "tokens": 1174732800,
+          "bpb": 0.949387,
+          "run": "base",
+          "step": 143399
+        },
+        {
+          "tokens": 1176371200,
+          "bpb": 0.947449,
+          "run": "base",
+          "step": 143599
+        },
+        {
+          "tokens": 1178009600,
+          "bpb": 0.953262,
+          "run": "base",
+          "step": 143799
+        },
+        {
+          "tokens": 1179648000,
+          "bpb": 0.941636,
+          "run": "base",
+          "step": 143999
+        },
+        {
+          "tokens": 1181286400,
+          "bpb": 0.945899,
+          "run": "base",
+          "step": 144199
+        },
+        {
+          "tokens": 1182924800,
+          "bpb": 0.944736,
+          "run": "base",
+          "step": 144399
+        },
+        {
+          "tokens": 1184563200,
+          "bpb": 0.949387,
+          "run": "base",
+          "step": 144599
+        },
+        {
+          "tokens": 1186201600,
+          "bpb": 0.966437,
+          "run": "base",
+          "step": 144799
+        },
+        {
+          "tokens": 1187840000,
+          "bpb": 0.964112,
+          "run": "base",
+          "step": 144999
+        },
+        {
+          "tokens": 1189478400,
+          "bpb": 0.970699,
+          "run": "base",
+          "step": 145199
+        },
+        {
+          "tokens": 1191116800,
+          "bpb": 0.941249,
+          "run": "base",
+          "step": 145399
+        },
+        {
+          "tokens": 1192755200,
+          "bpb": 0.963724,
+          "run": "base",
+          "step": 145599
+        },
+        {
+          "tokens": 1194393600,
+          "bpb": 0.950549,
+          "run": "base",
+          "step": 145799
+        },
+        {
+          "tokens": 1196032000,
+          "bpb": 0.952874,
+          "run": "base",
+          "step": 145999
+        },
+        {
+          "tokens": 1197670400,
+          "bpb": 0.969149,
+          "run": "base",
+          "step": 146199
+        },
+        {
+          "tokens": 1199308800,
+          "bpb": 0.965662,
+          "run": "base",
+          "step": 146399
+        },
+        {
+          "tokens": 1212424192,
+          "bpb": 0.913349,
+          "run": "cont_v2",
+          "step": 1999
+        },
+        {
+          "tokens": 1228808192,
+          "bpb": 0.899786,
+          "run": "cont_v2",
+          "step": 3999
+        },
+        {
+          "tokens": 1245192192,
+          "bpb": 0.895136,
+          "run": "cont_v2",
+          "step": 5999
+        },
+        {
+          "tokens": 1261576192,
+          "bpb": 0.885836,
+          "run": "cont_v2",
+          "step": 7999
+        },
+        {
+          "tokens": 1277960192,
+          "bpb": 0.888548,
+          "run": "cont_v2",
+          "step": 9999
+        },
+        {
+          "tokens": 1294344192,
+          "bpb": 0.881573,
+          "run": "cont_v2",
+          "step": 11999
+        },
+        {
+          "tokens": 1310728192,
+          "bpb": 0.879636,
+          "run": "cont_v2",
+          "step": 13999
+        },
+        {
+          "tokens": 1327112192,
+          "bpb": 0.874986,
+          "run": "cont_v2",
+          "step": 15999
+        },
+        {
+          "tokens": 1343496192,
+          "bpb": 0.875373,
+          "run": "cont_v2",
+          "step": 17999
+        },
+        {
+          "tokens": 1359880192,
+          "bpb": 0.878473,
+          "run": "cont_v2",
+          "step": 19999
+        },
+        {
+          "tokens": 1376264192,
+          "bpb": 0.871111,
+          "run": "cont_v2",
+          "step": 21999
+        },
+        {
+          "tokens": 1392648192,
+          "bpb": 0.869948,
+          "run": "cont_v2",
+          "step": 23999
+        },
+        {
+          "tokens": 1409032192,
+          "bpb": 0.868011,
+          "run": "cont_v2",
+          "step": 25999
+        },
+        {
+          "tokens": 1425416192,
+          "bpb": 0.870336,
+          "run": "cont_v2",
+          "step": 27999
+        },
+        {
+          "tokens": 1441800192,
+          "bpb": 0.864136,
+          "run": "cont_v2",
+          "step": 29999
+        },
+        {
+          "tokens": 1458184192,
+          "bpb": 0.871498,
+          "run": "cont_v2",
+          "step": 31999
+        },
+        {
+          "tokens": 1474568192,
+          "bpb": 0.868398,
+          "run": "cont_v2",
+          "step": 33999
+        },
+        {
+          "tokens": 1490952192,
+          "bpb": 0.862973,
+          "run": "cont_v2",
+          "step": 35999
+        },
+        {
+          "tokens": 1507336192,
+          "bpb": 0.86336,
+          "run": "cont_v2",
+          "step": 37999
+        },
+        {
+          "tokens": 1523720192,
+          "bpb": 0.859098,
+          "run": "cont_v2",
+          "step": 39999
+        },
+        {
+          "tokens": 1540104192,
+          "bpb": 0.862585,
+          "run": "cont_v2",
+          "step": 41999
+        },
+        {
+          "tokens": 1556488192,
+          "bpb": 0.863748,
+          "run": "cont_v2",
+          "step": 43999
+        }
+      ],
+      "branch_note": "cont_v2 initialises from runs/cont_v1_init.pt, the base checkpoint at step 146000, not the base run last logged step 146486. Base evals at steps 146199 and 146399 are after that checkpoint and are plotted as base history; the continuation starts at token 1196040192."
+    },
+    {
+      "id": "smollm2_reference",
+      "title": "SmolLM2-135M reference",
+      "is_literature": true,
+      "source": [
+        "train/research/BENCH-VERDICT.md:21"
+      ],
+      "note": "Literature figure, not our measurement. BPB 0.6781 is on a 50,000-byte held-out slice; the ~2000B-token x position is the peer's published training budget, not measured here.",
+      "points": [
+        {
+          "model": "SmolLM2-135M",
+          "tokens": 2000000000000,
+          "tokens_b": 2000,
+          "bpb": 0.6781
+        }
+      ]
+    },
+    {
+      "id": "throughput",
+      "title": "Throughput",
+      "unit": "tokens/second",
+      "source": [
+        "train-frozen/runs/cont_v2/run.jsonl (training mean)",
+        "/tmp/opencode/dorm-runtime/README.md:72,74 (commit 0bd8f6f)",
+        "/tmp/opencode/dorm-runtime/RELEASE_NOTES.md:24,26 (commit 0bd8f6f)",
+        "deck-session browser measurement 2026-12-10 (uncommitted)"
+      ],
+      "bars": [
+        {
+          "name": "training (cont_v2, steps 0-7,999 mean)",
+          "value": 24069.3,
+          "unit": "tok/s",
+          "source": "train-frozen/runs/cont_v2/run.jsonl",
+          "formula": "mean(tok_s for kind=step, step 0..7999), n=8000",
+          "note": "24.1k rounded; wt/site/deck/QA.md:97 records 24,071.5 from an earlier snapshot (+0.01%)"
+        },
+        {
+          "name": "runtime packed kernel, 8 threads",
+          "value": 2511,
+          "unit": "tok/s",
+          "source": "/tmp/opencode/dorm-runtime/README.md:74 (commit 0bd8f6f)",
+          "note": "median of 15 runs, range 2,288-2,726"
+        },
+        {
+          "name": "runtime v0.1.0 int8, 1 thread",
+          "value": 401,
+          "unit": "tok/s",
+          "source": "/tmp/opencode/dorm-runtime/README.md:72 (commit 0bd8f6f)",
+          "note": "range 343-431; single-threaded"
+        },
+        {
+          "name": "browser CPU fallback",
+          "value": 15.4,
+          "unit": "tok/s",
+          "source": "measured in the browser on 2026-12-10 by the deck session; not committed",
+          "status": "measured_today_uncommitted",
+          "note": "no on-disk log; the only source is today's browser run"
+        }
+      ],
+      "formula": "training bar = mean(tok_s for kind=step, step 0..7999); the runtime and browser bars are direct measurements, not derived"
+    },
+    {
+      "id": "memory_vs_length",
+      "title": "Context memory vs length",
+      "source": [
+        "train-frozen/configs/cont_v2.toml:29-37",
+        "train/src/dormouse_train/model/decode.py:39-80",
+        "train/src/dormouse_train/model/projections.py:80-83",
+        "train/src/dormouse_train/config.py:579-591",
+        "train/research/WHAT-LIVES.md:34",
+        "train/research/CONTEXT-4M.md"
+      ],
+      "model": {
+        "layers": 12,
+        "attn_pattern": [
+          "kda",
+          "kda",
+          "gqa"
+        ],
+        "attn_sequence": [
+          "kda",
+          "kda",
+          "gqa",
+          "kda",
+          "kda",
+          "gqa",
+          "kda",
+          "kda",
+          "gqa",
+          "kda",
+          "kda",
+          "gqa"
+        ],
+        "kda_layers": 8,
+        "gqa_layers": 4,
+        "n_heads": 12,
+        "n_kv_heads": 2,
+        "head_dim": 64,
+        "kv_dtype": "bf16",
+        "kv_bytes_per_element": 2,
+        "dense_layers_if_kda_replaced": 12,
+        "per_dense_layer_bytes_per_token": 512,
+        "fp16_bf16_note": "fp16 and bf16 are both 2 bytes per element, so the total is identical; the 512 B/token/layer uses 2 bytes."
+      },
+      "formula": "dense_kv_bytes(L) = 2 (K,V) * layers_dense * n_kv_heads * head_dim * bytes_per_element * L = 2 * 12 * 2 * 64 * 2 * L = 6144 * L. kda_state_bytes = 8 layers * 12 heads * 64 * 64 * 4 B (fp32 S) + 8 * 3 * 1024 * 2 B (conv history) = 1,622,016 B.",
+      "kda_state_bytes": 1622016,
+      "kda_state_mb": 1.622,
+      "points": [
+        {
+          "label": "2k",
+          "seq_len": 2048,
+          "dense_kv_bytes": 12582912,
+          "dense_kv_mb": 12.583,
+          "dense_kv_gb": 0.0126,
+          "kda_state_mb": 1.622,
+          "ratio_to_kda_2mb": 6.29,
+          "ratio_to_kda_exact": 7.76
+        },
+        {
+          "label": "32k",
+          "seq_len": 32768,
+          "dense_kv_bytes": 201326592,
+          "dense_kv_mb": 201.327,
+          "dense_kv_gb": 0.2013,
+          "kda_state_mb": 1.622,
+          "ratio_to_kda_2mb": 100.66,
+          "ratio_to_kda_exact": 124.12
+        },
+        {
+          "label": "256k",
+          "seq_len": 262144,
+          "dense_kv_bytes": 1610612736,
+          "dense_kv_mb": 1610.613,
+          "dense_kv_gb": 1.6106,
+          "kda_state_mb": 1.622,
+          "ratio_to_kda_2mb": 805.31,
+          "ratio_to_kda_exact": 992.97
+        },
+        {
+          "label": "4M",
+          "seq_len": 4194304,
+          "dense_kv_bytes": 25769803776,
+          "dense_kv_mb": 25769.804,
+          "dense_kv_gb": 25.7698,
+          "kda_state_mb": 1.622,
+          "ratio_to_kda_2mb": 12884.9,
+          "ratio_to_kda_exact": 15887.52
+        }
+      ],
+      "alternative_only_4_existing_gqa_layers": [
+        {
+          "label": "2k",
+          "seq_len": 2048,
+          "dense_kv_gb": 0.0042
+        },
+        {
+          "label": "32k",
+          "seq_len": 32768,
+          "dense_kv_gb": 0.0671
+        },
+        {
+          "label": "256k",
+          "seq_len": 262144,
+          "dense_kv_gb": 0.5369
+        },
+        {
+          "label": "4M",
+          "seq_len": 4194304,
+          "dense_kv_gb": 8.5899
+        }
+      ],
+      "defensible_slide_ratio": "about 8,600x at 4M for the 8 replaced KDA layers (17.18 GB / 2 MB); about 12,900x if all 12 layers are counted (25.77 GB / 2 MB); about 4,300x if only the 4 existing GQA layers are counted (8.59 GB / 2 MB). The old 1,800x is wrong under every reading.",
+      "note": "The note rounds the exact 1.62 MB KDA state to ~2 MB. Ratios are given against both 2 MB and the exact state. If only the 4 existing GQA layers were dense, 4M is 8.59 GB, still not 3.6 GB.",
+      "replaced_kda_layers_only": [
+        {
+          "label": "2k",
+          "seq_len": 2048,
+          "dense_kv_gb": 0.0084,
+          "ratio_to_kda_2mb": 4.19,
+          "ratio_to_kda_exact": 5.17
+        },
+        {
+          "label": "32k",
+          "seq_len": 32768,
+          "dense_kv_gb": 0.1342,
+          "ratio_to_kda_2mb": 67.11,
+          "ratio_to_kda_exact": 82.75
+        },
+        {
+          "label": "256k",
+          "seq_len": 262144,
+          "dense_kv_gb": 1.0737,
+          "ratio_to_kda_2mb": 536.87,
+          "ratio_to_kda_exact": 661.98
+        },
+        {
+          "label": "4M",
+          "seq_len": 4194304,
+          "dense_kv_gb": 17.1799,
+          "ratio_to_kda_2mb": 8589.93,
+          "ratio_to_kda_exact": 10591.68
+        }
+      ],
+      "replaced_kda_layers_only_note": "8 KDA layers replaced by full attention; the 4 existing GQA layers are excluded because they hold KV in both architectures. This is the apples-to-apples comparison with the KDA state."
+    },
+    {
+      "id": "mechanisms",
+      "title": "Killed mechanisms with a number",
+      "points": [
+        {
+          "name": "packing",
+          "effect": 1.05,
+          "unit": "x at equal tokens",
+          "cost": "output-inert (delta CE 0.0000); the 5.8x was tokens per optimizer step, not a per-token speedup",
+          "source": "train/research/ABLATION-MATRIX.md:27"
+        },
+        {
+          "name": "weight averaging",
+          "effect": "sign flips",
+          "unit": "CE (averaged minus raw)",
+          "cost": "353 EMA updates; -0.00107 CE on demo26m (averaged better) but +0.1338 CE on eyes (averaged worse)",
+          "source": "train/research/ABLATION-MATRIX.md:34"
+        },
+        {
+          "name": "facts in weights (10^4)",
+          "effect": 99.93,
+          "unit": "% exact at 10^4",
+          "cost": "3.80 bytes/fact; 0.56 MB for 10^4; 0 flops to write",
+          "source": "train/research/FACTS-IN-WEIGHTS.md:15-19; train/research/CODED-FACTS-CORRECTION.md:9 reports 100.00% on its own 10^4 test"
+        },
+        {
+          "name": "MTP",
+          "effect": 0.0064,
+          "unit": "BPB",
+          "cost": "2.4x slower; the shared head is 0.40-0.62 BPB worse",
+          "source": "train/research/MTP-DEAD.md:14"
+        },
+        {
+          "name": "MoE (16 experts top-2)",
+          "effect": -0.0011,
+          "unit": "BPB",
+          "cost": "x1.5-2 step time (gather/scatter)",
+          "source": "train/research/ROUTER-INERT.md:64-65; train/research/SPEED-FIX-DENSE.md:7"
+        },
+        {
+          "name": "token cascade",
+          "effect": 0,
+          "unit": "x speedup",
+          "cost": "no speedup (claimed x5.8)",
+          "source": "train/research/WHAT-LIVES.md:18; train/research/FINAL-ACCOUNTING.md:14"
+        },
+        {
+          "name": "token merge",
+          "effect": 0.207,
+          "unit": "BPB",
+          "cost": "no speedup (claimed /2-4 flops)",
+          "source": "train/research/WHAT-LIVES.md:19; train/research/ARCH-FOR-INTELLIGENCE.md:70"
+        },
+        {
+          "name": "novelty order",
+          "effect": 0.174,
+          "unit": "BPB vs web order",
+          "cost": "none measured",
+          "source": "train/research/BEST-CONFIG.md:62; train/research/FINAL-ACCOUNTING.md:18"
+        },
+        {
+          "name": "flip optimizer",
+          "effect": -2,
+          "unit": "BPB",
+          "cost": "n/a",
+          "source": "train/research/FLIP-OPTIMIZER.md:14; train/research/FINAL-ACCOUNTING.md:17"
+        },
+        {
+          "name": "2:4 zeroing",
+          "effect": 20,
+          "unit": "% of nonzeros zeroed",
+          "cost": "not convertible from a trained model (33.2% zeros)",
+          "source": "train/research/BEST-CONFIG.md:63; train/research/ARCH-FOR-INTELLIGENCE.md:73"
+        },
+        {
+          "name": "loops at 2 passes",
+          "effect": -0.0119,
+          "unit": "BPB (2 passes vs 1; negative is better)",
+          "cost": "2x passes; 52,900 vs 82,300 tok/s; gate was 0.02, did not pass",
+          "source": "train/research/DEPTH-DOES-NOT-PAY.md:14"
+        }
+      ],
+      "source": [
+        "train/research/ABLATION-MATRIX.md:27,34",
+        "train/research/FACTS-IN-WEIGHTS.md:15-19",
+        "train/research/MTP-DEAD.md:14",
+        "train/research/ROUTER-INERT.md:64-65",
+        "train/research/WHAT-LIVES.md:18-19,21",
+        "train/research/FINAL-ACCOUNTING.md:14,17,18",
+        "train/research/BEST-CONFIG.md:60,62,63",
+        "train/research/FLIP-OPTIMIZER.md:14",
+        "train/research/DEPTH-DOES-NOT-PAY.md:14"
+      ]
+    },
+    {
+      "id": "parameters",
+      "title": "Parameter breakdown",
+      "source": [
+        "train-frozen/runs/cont_v2/ckpt.pt @44000 re-run with the grouping script (sum p.numel() by module name)",
+        "train/research/ROUTER-INERT.md:51-60"
+      ],
+      "formula": "sum(p.numel()) over the built DormouseModel, grouped by module name; norms = 24 block norms (18,432) + final norm (768)",
+      "total": 191351932,
+      "base_total": 191351292,
+      "note": "The base checkpoint totals 191,351,292 with embedding 4,292,608. cont_v2 adds 5 vocab rows (+640 embedding params). The task's headline 191,351,292 is the base; this re-run is the continuation.",
+      "points": [
+        {
+          "group": "FFN shared",
+          "params": 84934689,
+          "share_pct": 44.3866
+        },
+        {
+          "group": "FFN routed",
+          "params": 84934689,
+          "share_pct": 44.3866
+        },
+        {
+          "group": "attention KDA",
+          "params": 6013059,
+          "share_pct": 3.1424
+        },
+        {
+          "group": "attention GQA",
+          "params": 11147820,
+          "share_pct": 5.8258
+        },
+        {
+          "group": "embedding",
+          "params": 4293248,
+          "share_pct": 2.2436
+        },
+        {
+          "group": "router",
+          "params": 9227,
+          "share_pct": 0.0048
+        },
+        {
+          "group": "norms",
+          "params": 19200,
+          "share_pct": 0.01
+        }
+      ]
+    },
+    {
+      "id": "turing_boundary",
+      "title": "Tape boundary: copy and reverse vs passes",
+      "source": [
+        "train/research/TURING-FOR-JURY.md:45-49"
+      ],
+      "points": [
+        {
+          "task": "copy",
+          "length": 16,
+          "passes": 1,
+          "exact_match_pct": 92.5
+        },
+        {
+          "task": "copy",
+          "length": 16,
+          "passes": 8,
+          "exact_match_pct": 84.0
+        },
+        {
+          "task": "reverse",
+          "length": 16,
+          "passes": 1,
+          "exact_match_pct": 98.0
+        },
+        {
+          "task": "reverse",
+          "length": 16,
+          "passes": 8,
+          "exact_match_pct": 0.0
+        },
+        {
+          "task": "reverse",
+          "length": 32,
+          "passes": 1,
+          "exact_match_pct": 0.0
+        },
+        {
+          "task": "reverse",
+          "length": 32,
+          "passes": 8,
+          "exact_match_pct": 0.0
+        }
+      ],
+      "absent": {
+        "pass_counts": [
+          2,
+          4
+        ],
+        "note": "TURING-FOR-JURY.md has only pass counts 1 and 8. Pass counts 2 and 4 are not in the file and are omitted. Length 64 is absent from the pass-count table; train/research/turing/REPORT.md:41 has copy 64 = 82.4% but with no pass dimension."
+      }
+    }
+  ]
+}

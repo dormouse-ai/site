@@ -38,6 +38,13 @@
       "source": "train-frozen/runs/cont_v2/run.jsonl"
     },
     {
+      "id": "heldout-bpb",
+      "label": "held-out BPB at 1.27B tokens",
+      "value": "0.886",
+      "status": "measured",
+      "source": "train-frozen/runs/cont_v2/run.jsonl:7999"
+    },
+    {
       "id": "agent-tb41",
       "label": "Terminal-Bench 4.1",
       "value": "target >=10",

@@ -42,7 +42,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html 404.html assets partials _site/
-          cp -r style.css app.js engine.js engine_webgpu.js research.html agent.html model.bin ref_logits.json data _site/
+          cp -r style.css app.js engine.js engine_webgpu.js research.html agent.html model.bin ref_logits.json data deck _site/
           cp -r docs/dist _site/docs
           touch _site/.nojekyll
 
@@ -56,6 +56,9 @@ jobs:
           test -f _site/model.bin
           test -f _site/data/metrics.json
           test -f _site/engine.js
+          test -f _site/deck/index.html
+          test -f _site/deck/rendered/deck.pdf
+          test -f _site/deck/rendered/q1.png
           test -f _site/docs/index.html
           test -f _site/assets/htmx.min.js
           test -d _site/docs/_astro

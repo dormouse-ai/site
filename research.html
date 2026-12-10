@@ -50,7 +50,7 @@
         </tbody>
       </table>
     </div>
-    <p class="footnote">The scale matters for the reading: these arms ran at 17.8M parameters and 10–12M tokens. At that size no quality mechanism moved BPB much, which is itself the result: 17.8M is below the threshold where depth, data order or MTP are visible. The dead list is a map of what not to rebuild at 138M. <!-- source: train/configs/train138m.toml (138,412,032 params) --></p>
+    <p class="footnote">The scale matters for the reading: these arms ran at 17.8M parameters and 10–12M tokens. At that size no quality mechanism moved BPB much, which is itself the result: 17.8M is below the threshold where depth, data order or MTP are visible. The dead list is a map of what not to rebuild at 191M. <!-- source: DormouseModel(load_config('configs/train138m.toml')) = 191,351,292 params; two FFNs per block (moe_shared + moe_experts) --></p>
   </section>
 
   <section class="block">

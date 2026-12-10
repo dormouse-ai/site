@@ -30,7 +30,7 @@
     <dl class="status-grid">
       <dt>endpoint</dt><dd class="hot">not deployed</dd>
       <dt>target</dt><dd>OpenAI-compatible <code>/v1</code> server, <code>tools/serve_openai.py</code>, on its own port and data directory</dd>
-      <dt>model</dt><dd>planned: 1.6B total / 379M active; no checkpoint exists. The base for the agent SFT is a 138M-parameter run at vocab 32,773, in continuation pretraining toward 700M tokens. <!-- source: train-frozen/configs/cont_v2.toml; train-frozen/runs/cont_v2/run.jsonl --></dd>
+      <dt>model</dt><dd>planned: 1.6B total / 379M active; no checkpoint exists. The base for the agent SFT is a 191M-parameter run at vocab 32,773, in continuation pretraining toward 700M tokens. <!-- source: train-frozen/configs/cont_v2.toml; train-frozen/runs/cont_v2/ckpt.pt @38000 = 191,351,932 params; train-frozen/runs/cont_v2/run.jsonl --></dd>
       <dt>post-train</dt><dd>planned: SFT tool-call format (gate &gt;95% valid calls), SFT stop (gate &gt;90% tasks finish), 200M tokens of local OpenCode trajectories, GRPO on tests, process reward from the harness</dd>
       <dt>benchmark</dt><dd>Terminal-Bench 4.1, target ≥10</dd>
       <dt>reference</dt><dd>Gemini 3.1 Pro: 2.7 on TB 4.1 (same version)</dd>

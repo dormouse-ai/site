@@ -71,8 +71,8 @@
     </div>
     <div>
       <h2>Agent</h2>
-      <p class="lede" data-metric="cont-v2" data-status="measured">The 138M-parameter model at vocab 32,773 is in continuation pretraining toward 700M tokens <span class="metric-status">measured</span>. An agent SFT checkpoint was trained and evaluated: the tool-call format is trainable and every first turn produced a parseable call, but 0 of 6 tasks resolved (base 0/3, SFT 0/3). The Terminal-Bench 4.1 target ≥10 is <span data-metric="agent-tb41" data-status="pending"><span class="metric-status">pending</span></span>. <!-- source: train-frozen/runs/cont_v2/run.jsonl; train/research/AGENT-REHEARSAL-2026-12-10.json --></p>
-      <p class="footnote">Held-out BPB <b data-metric="heldout-bpb" data-status="measured">0.886</b> on the 138M run at 1.27B tokens. <span class="metric-status">measured</span> <!-- source: train-frozen/runs/cont_v2/run.jsonl:7,999 (0.885836) --></p>
+      <p class="lede" data-metric="cont-v2" data-status="measured">The <span data-metric="parameters" data-status="measured">191M</span>-parameter model at vocab 32,773 is in continuation pretraining toward 700M tokens <span class="metric-status">measured</span>. An agent SFT checkpoint was trained and evaluated: the tool-call format is trainable and every first turn produced a parseable call, but 0 of 6 tasks resolved (base 0/3, SFT 0/3). The Terminal-Bench 4.1 target ≥10 is <span data-metric="agent-tb41" data-status="pending"><span class="metric-status">pending</span></span>. <!-- source: train-frozen/runs/cont_v2/run.jsonl; train/research/AGENT-REHEARSAL-2026-12-10.json --></p>
+      <p class="footnote">Held-out BPB <b data-metric="heldout-bpb" data-status="measured">0.886</b> on the 191M run at 1.27B tokens. Its 2-bit export is <b data-metric="export-mb" data-status="measured">48 MB</b>; the training checkpoint is 768 MB (bf16 weights + int8 Adam). <span class="metric-status">measured</span> <!-- source: train-frozen/runs/cont_v2/run.jsonl:7,999 (0.885836); train-frozen/runs/cont_v2/ckpt.pt 767,751,223 B --></p>
       <a class="arrow" href="agent.html">Endpoint status →</a>
     </div>
   </section>

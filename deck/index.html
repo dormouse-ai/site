@@ -135,7 +135,8 @@
     <div class="top"><span class="brand">Dormouse</span><span class="tag">jury · 3 min</span></div>
     <div class="hero">
       <div>
-        <h1>138M parameters.<br>One 16 GB consumer card.<br>1.27B tokens.</h1>
+        <h1><span id="params" data-state="loading">191M</span> parameters.<br>One 16 GB consumer card.<br>1.27B tokens.</h1>
+        <p class="sub"><b id="params-exact">191,351,292</b> in the 32,768-vocab base; the 2-bit export is ~48 MB, the training checkpoint is bf16.</p>
         <p class="sub">Every number here has a file path. None is an estimate.</p>
       </div>
       <div class="bpb-box">
@@ -145,7 +146,7 @@
       </div>
     </div>
     <div class="src">
-      <b>params</b> train-frozen/configs/cont_v2.toml · <b>card</b> wt/site/README.md:23 ·
+      <b>params</b> data/metrics.json → sum(p.numel()) on configs/train138m.toml (191,351,292) · ckpt train-frozen/runs/cont_v2/ckpt.pt @38000 (191,351,932) · <b>card</b> wt/site/README.md:23 ·
       <b>tokens</b> train/runs/train138m/run.jsonl + train-frozen/runs/cont_v2/run.jsonl step 7,999 ·
       <b>BPB</b> data/metrics.json → run.jsonl step 7,999
     </div>
@@ -161,7 +162,8 @@
         <tr><td class="axis">runtime</td><td><b>2,522 tok/s</b> · 8 threads · 7.4 MB/tok</td></tr>
         <tr><td class="axis">browser</td><td><b>7.3 MB</b> · <b>1.573 BPB</b> · 26M</td></tr>
         <tr><td class="axis">state</td><td><b>2 MB</b> KDA vs 3.6 GB KV @4M</td></tr>
-        <tr><td class="axis">file</td><td><b>35 MB</b> · 138M · 2-bit</td></tr>
+        <tr><td class="axis">export</td><td><b>48 MB</b> at 2 bits · 191M</td></tr>
+        <tr><td class="axis">checkpoint</td><td><b>768 MB</b> · bf16 weights + int8 Adam</td></tr>
       </tbody>
     </table>
     <div class="src">
@@ -169,7 +171,7 @@
       train/research/RUNTIME-V011.md:57 &nbsp;
       wt/site/model.bin · train-frozen/research/STATUS-DEC8.md:12 &nbsp;
       train/research/WHAT-LIVES.md · CONTEXT-4M.md:11 &nbsp;
-      train-frozen/configs/train138m.toml · 138,412,032 × 2 ÷ 8 = 34.6 MB
+      export: 191,351,292 × 2 ÷ 8 = 47.8 MB (~48 with scales) · checkpoint: train-frozen/runs/cont_v2/ckpt.pt 767,751,223 B = 768 MB
     </div>
     <div class="foot">2 / 6</div>
   </section>
@@ -295,6 +297,29 @@
       el.textContent = '—';
       el.dataset.state = 'missing';
       note.textContent = 'metrics.json unreachable — open via HTTP, not file://';
+    }
+  })();
+
+  // The parameter count is read from data/metrics.json, like the BPB, so it cannot drift.
+  function findParams(doc){
+    const entries = Array.isArray(doc.entries) ? doc.entries : [];
+    const hit = entries.find((e) => /^parameters$/i.test(String(e.id || '')));
+    if (hit) return { value: numeric(hit.value), source: hit.source || 'data/metrics.json' };
+    return null;
+  }
+  (async () => {
+    const compact = document.getElementById('params');
+    const exact = document.getElementById('params-exact');
+    try {
+      const res = await fetch('../data/metrics.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const found = findParams(await res.json());
+      if (!found || found.value === null) throw new Error('no parameters entry');
+      compact.textContent = `${Math.round(found.value / 1e6)}M`;
+      exact.textContent = Number(found.value).toLocaleString('en-US');
+      compact.dataset.state = 'ok';
+    } catch (err) {
+      compact.dataset.state = 'missing';
     }
   })();
 

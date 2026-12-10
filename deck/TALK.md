@@ -10,8 +10,8 @@ Total target 2:45–2:55. Measured timings in the table; method at the end.
 | 3 mechanisms | 42 | 0:24 | 24.3 s |
 | 4 retractions | 63 | 0:40 | 40.2 s |
 | 5 boundary | 48 | 0:29 | 28.6 s |
-| 6 agent + ask | 62 | 0:33 | 33.2 s |
-| **total** | **297** | **2:54** | **174.2 s** |
+| 6 agent + ask | 62 | 0:33 | 33.4 s |
+| **total** | **297** | **2:54** | **174.4 s** |
 
 ---
 
@@ -55,4 +55,4 @@ Total target 2:45–2:55. Measured timings in the table; method at the end.
 
 ## Timing method
 
-No speech engine was assumed. Each paragraph was rendered with `edge-tts` (ru-RU-DmitryNeural, default normal rate) and measured with `ffprobe`: 14.76 + 33.07 + 24.34 + 40.18 + 28.63 + 33.22 = **174.19 s (2:54)**. This is real audio duration, not a word-rate estimate.
+No speech engine was assumed. Each paragraph was rendered with `edge-tts` (ru-RU-DmitryNeural, default normal rate) and measured with `ffprobe`: 14.76 + 33.07 + 24.34 + 40.18 + 28.63 + 33.41 = **174.39 s (2:54)**. This is real audio duration, not a word-rate estimate.

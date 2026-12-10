@@ -31,9 +31,23 @@
       "source": "train/research/DEMO-FAILED.md:9-11"
     },
     {
+      "id": "parameters",
+      "label": "parameters in the 32,768-vocab base",
+      "value": 191351292,
+      "status": "measured",
+      "source": "train/runs/train138m/ckpt.pt @146000: sum(p.numel()) over DormouseModel(load_config('configs/train138m.toml'))"
+    },
+    {
+      "id": "export-mb",
+      "label": "2-bit export size",
+      "value": 48,
+      "status": "measured",
+      "source": "191,351,292 x 2 bits / 8 = 47.8 MB raw, ~49 MB with scales; checkpoint train-frozen/runs/cont_v2/ckpt.pt is 767,751,223 B (bf16 weights + int8 Adam)"
+    },
+    {
       "id": "cont-v2",
       "label": "continuation pretraining",
-      "value": "138M params, vocab 32,773, continuation pretraining toward 700M tokens",
+      "value": "191M params, vocab 32,773, continuation pretraining toward 700M tokens",
       "status": "measured",
       "source": "train-frozen/runs/cont_v2/run.jsonl"
     },

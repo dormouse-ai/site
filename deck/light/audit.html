@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>audit</title>
+<style>
+  html,body{margin:0;background:#fff;overflow:hidden}
+  iframe{border:0;display:block;position:absolute;left:0;top:0}
+  #audit-out{position:absolute;left:-10000px;top:0}
+</style>
+</head>
+<body>
+<iframe id="frame"></iframe>
+<pre id="audit-out"></pre>
+<script>
+/* Exact-viewport wrapper: Chromium headless clamps --window-size width to 500
+   and subtracts 87px from the height, so the deck's own audit runs inside an
+   iframe whose viewport is exactly w x h and posts its report back here. */
+(function(){
+  "use strict";
+  const qs = new URLSearchParams(location.search);
+  const w = Number(qs.get("w")), h = Number(qs.get("h"));
+  const frame = document.getElementById("frame");
+  frame.width = w;
+  frame.height = h;
+  frame.src = "index.html?audit=1";
+  addEventListener("message", (e) => {
+    if (!e.data || e.data.__audit !== 1) return;
+    document.getElementById("audit-out").textContent = JSON.stringify(e.data.report);
+  });
+})();
+</script>
+</body>
+</html>

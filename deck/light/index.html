@@ -6,6 +6,10 @@
 <title>Dormouse — шесть слайдов</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f5f5f7'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%230066cc'/%3E%3C/svg%3E">
 <style>
+@font-face{font-family:InterDeck;src:url(fonts/Inter-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:InterDeck;src:url(fonts/Inter-600.woff2) format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:InterDeck;src:url(fonts/Inter-700.woff2) format("woff2");font-weight:700;font-display:block}
+
   :root{
     --canvas:#f5f5f7;
     --ink:#1d1d1f;
@@ -16,7 +20,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--canvas);color:var(--ink);overflow:hidden}
   body{
-    font-family:Geist,"SF Pro Display",-apple-system,"Helvetica Neue",system-ui,sans-serif;
+    font-family:InterDeck,Inter,"SF Pro Display",-apple-system,system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
@@ -57,11 +61,16 @@
   .who i{color:#7a7a7a;font-style:normal;margin-left:8px}
   .post blockquote{margin:0;font-size:32px;line-height:1.45;color:#1d1d1f;letter-spacing:-.01em}
   .post figcaption{margin-top:26px;font-size:24px;color:#7a7a7a}
+  .garland{display:block;width:min(1200px,86%);height:130px;margin:0 auto 10px}
+  .mark{font-size:148px;letter-spacing:-.045em;line-height:1;margin:0 0 26px}
+  .killed{width:100%;max-width:1280px;margin:52px auto 0;border-collapse:collapse;text-align:left}
+  .killed td{padding:9px 18px;font-size:26px;border-top:1px solid #e0e0e0;color:#1d1d1f}
+  .killed td:last-child{text-align:right;color:#7a7a7a;white-space:nowrap}
   .wall{position:absolute;inset:0;z-index:0;display:grid;
     grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr);gap:16px;padding:16px;
     pointer-events:none;opacity:.10}
   .wall span{background-size:cover;background-position:center 22%;border-radius:8px;filter:grayscale(1)}
-  #s11 .inner{margin:auto;max-width:1320px}
+  #s12 .inner{margin:auto;max-width:1320px}
   #s11 .post{max-width:1320px;padding:52px 60px}
   #s11 .post blockquote{font-size:36px;line-height:1.42}
   #s11 .who{font-size:30px}
@@ -112,37 +121,36 @@
     <!-- the wall of directors, with the real faces the owner supplied -->
     <div class="wall" aria-hidden="true"><span style="background-image:url(rendered/altman.webp)"></span><span style="background-image:url(rendered/dario.jpg)"></span><span style="background-image:url(rendered/zuck.jpg)"></span><span style="background-image:url(rendered/dario.jpg)"></span><span style="background-image:url(rendered/altman.webp)"></span><span style="background-image:url(rendered/zuck.jpg)"></span><span style="background-image:url(rendered/altman.webp)"></span><span style="background-image:url(rendered/dario.jpg)"></span><span style="background-image:url(rendered/zuck.jpg)"></span><span style="background-image:url(rendered/dario.jpg)"></span><span style="background-image:url(rendered/altman.webp)"></span><span style="background-image:url(rendered/zuck.jpg)"></span><span style="background-image:url(rendered/altman.webp)"></span><span style="background-image:url(rendered/dario.jpg)"></span><span style="background-image:url(rendered/zuck.jpg)"></span><span style="background-image:url(rendered/dario.jpg)"></span><span style="background-image:url(rendered/altman.webp)"></span><span style="background-image:url(rendered/zuck.jpg)"></span></div>
     <div class="inner">
-      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
-        <path d="M86 76c15 1 23 9 21 17-2 7-11 8-16 4" fill="none" stroke="#1d1d1f" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="58" cy="82" rx="29" ry="23" fill="#1d1d1f"/>
-        <circle cx="42" cy="45" r="18" fill="#1d1d1f"/>
-        <circle cx="31" cy="33" r="7" fill="#1d1d1f"/><circle cx="31" cy="33" r="3.2" fill="#f5f5f7"/>
-        <circle cx="53" cy="31" r="7" fill="#1d1d1f"/><circle cx="53" cy="31" r="3.2" fill="#f5f5f7"/>
-        <circle cx="36" cy="45" r="2.5" fill="#f5f5f7"/><circle cx="49" cy="45" r="2.5" fill="#f5f5f7"/>
-        <circle cx="42" cy="54" r="2.1" fill="#c8102e"/>
-        <path d="M43 17l13-9 5 15z" fill="#c8102e"/>
-        <path d="M28 21c6-8 17-10 25-6" fill="none" stroke="#c8102e" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="57" cy="7" r="4.5" fill="#f5f5f7"/>
+      <svg class="garland" viewBox="0 0 1200 150" aria-hidden="true">
+        <path id="wire" d="M14 24 C 220 118, 400 118, 600 40 S 980 118, 1186 24"
+              fill="none" stroke="#1d1d1f" stroke-width="2" opacity=".3"/>
+        <g fill="#c8102e">
+          <circle cx="90" cy="57" r="9"/><circle cx="180" cy="88" r="7"/><circle cx="270" cy="106" r="10"/>
+          <circle cx="360" cy="112" r="7"/><circle cx="450" cy="104" r="9"/><circle cx="540" cy="79" r="7"/>
+          <circle cx="600" cy="44" r="11"/><circle cx="660" cy="79" r="7"/><circle cx="750" cy="104" r="9"/>
+          <circle cx="840" cy="112" r="7"/><circle cx="930" cy="106" r="10"/><circle cx="1020" cy="88" r="7"/>
+          <circle cx="1110" cy="57" r="9"/>
+        </g>
       </svg>
-      <h1>Одна карта.</h1>
-      <p class="sub"><span class="accent">16 ГБ</span> видеопамяти. 191 351 292 параметра.</p>
-    </div>
+      <h1 class="mark">Dormouse</h1>
+      <p class="sub"><span class="accent">16 ГБ</span> видеопамяти. 191 351 292 параметра.</p></div>
     <div class="pageno">1</div>
   </section>
 
   <section class="slide" id="s2">
     <div class="inner">
-      <h1>KDA вместо KV-кэша.</h1>
-      <p class="sub">Состояние не растёт с длиной контекста.</p>
+      <h1><span class="accent">24 000</span> токенов в секунду.</h1>
+      <p class="sub">Обучение, не инференс.</p>
     </div>
     <div class="pageno">2</div>
   </section>
 
+
   <section class="slide" id="s3">
-    <div class="bgwrap" style="--op:0.55;height:32%"><svg class="bg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M 90.0,305.9 L 563.3,214.8 L 1036.7,146.5 L 1510.0,55.4" fill="none" stroke="#7a7a7a" stroke-width="3" stroke-dasharray="8 8"/><path d="M 90.0,373.2 L 563.3,373.2 L 1036.7,373.2 L 1510.0,373.2" fill="none" stroke="#0066cc" stroke-width="4"/></svg><span class="lab" style="left:88%;top:6%;color:#7a7a7a">KV-кэш</span><span class="lab" style="left:88%;top:6%;top:auto;bottom:6%;color:#0066cc">KDA</span></div>
+    <div class="bgwrap" style="--op:0.55;height:32%"><svg class="bg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M 90.0,388.0 L 300.0,370.0 L 510.0,300.0 L 720.0,180.0" fill="none" stroke="#0066cc" stroke-width="4"/><path d="M 90.0,352.0 L 300.0,286.0 L 510.0,120.0 L 720.0,32.0" fill="none" stroke="#7a7a7a" stroke-width="3" stroke-dasharray="8 8"/></svg><span class="lab" style="left:88%;top:6%;color:#7a7a7a">KV-кэш</span><span class="lab" style="left:88%;top:auto;bottom:6%;color:#0066cc">KDA</span></div>
     <div class="inner">
-      <h1>16 ГБ <span class="accent">&rarr;</span> 3 МБ</h1>
-      <p class="sub">Столько памяти нужно на четырёх миллионах токенов.</p>
+      <h1><span class="accent">16,4 ГБ</span> &rarr; 3 МБ</h1>
+      <p class="sub">Восемь слоёв из двенадцати. Четыре остались GQA.</p>
     </div>
     <div class="pageno">3</div>
   </section>
@@ -184,30 +192,50 @@
 
   <section class="slide" id="s8">
     <div class="inner">
-      <h1>CUDA graph: один replay на шаг.</h1>
-      <p class="sub">Вместо девятисот запусков ядер.</p>
+      <h1>Эмбеддинг в два множителя.</h1>
+      <p class="sub"><span class="accent">4,3 млн</span> вместо 25. Голова привязана.</p>
     </div>
     <div class="pageno">8</div>
   </section>
 
+
+
   <section class="slide" id="s9">
     <div class="inner">
-      <h1>Muon и 8-битный Adam.</h1>
-      <p class="sub">Матрицы и всё остальное — разными правилами.</p>
+      <h1>CUDA graph: один replay на шаг.</h1>
+      <p class="sub">Вместо девятисот запусков ядер.</p>
     </div>
     <div class="pageno">9</div>
   </section>
 
   <section class="slide" id="s10">
     <div class="inner">
-      <h1>Один токен на маркер.</h1>
-      <p class="sub"><span class="accent">8</span> структурных токенов вместо текста.</p>
+      <h1>Muon и 8-битный Adam.</h1>
+      <p class="sub">Матрицы и всё остальное — разными правилами.</p>
     </div>
     <div class="pageno">10</div>
   </section>
 
-
   <section class="slide" id="s11">
+    <div class="inner">
+      <h1>Один токен на маркер.</h1>
+      <p class="sub"><span class="accent">8</span> структурных токенов вместо текста.</p>
+    </div>
+    <div class="pageno">11</div>
+  </section>
+
+
+
+  <section class="slide" id="s12">
+    <div class="inner">
+      <h1>Мы не гадаем.</h1>
+      <p class="sub">Пятнадцать механизмов проверены числом.</p>
+      <table class="killed"><tr><td>Пирамида ключей</td><td>0 из 8</td></tr><tr><td>NIAH</td><td>отвечал на свой вопрос</td></tr><tr><td>Спектральная граница</td><td>ослепление не из-за неё</td></tr><tr><td>Идентичность проходов</td><td>плоско со 2-го</td></tr><tr><td>Усреднение весов</td><td>+0,134 CE</td></tr><tr><td>2:4</td><td>выигрыша нет</td></tr><tr><td>Каскад токенов</td><td>выигрыша нет</td></tr><tr><td>Memory-FFN</td><td>0,07%</td></tr><tr><td>Обратимая KDA</td><td>выигрыша нет</td></tr><tr><td>Пропуск без остатка</td><td>Δ = 0</td></tr><tr><td>Один проход</td><td>0,096 BPB хуже</td></tr><tr><td>Скретчпад</td><td>+0,0136 BPB</td></tr><tr><td>Лента</td><td>только копирование</td></tr><tr><td>Шестнадцать экспертов</td><td>−0,0011 BPB за ×2</td></tr><tr><td>Роутер</td><td>нулевой градиент</td></tr></table>
+    </div>
+    <div class="pageno">12</div>
+  </section>
+
+  <section class="slide" id="s13">
     <div class="inner">
       <figure class="post">
         <div class="post-h">
@@ -225,7 +253,7 @@
     </div>
   </section>
 
-  <section class="slide" id="s12">
+  <section class="slide" id="s14">
     <div class="inner">
       <div class="copy">
         <h1>Он вызывает инструменты.</h1>
@@ -237,7 +265,7 @@
              alt="Реальный эпизод cont_v2: вызов cat config.json, exit 0, вердикт чекера FAIL">
       </figure>
     </div>
-    <div class="pageno">12</div>
+    <div class="pageno">14</div>
   </section>
 
 </div>
@@ -297,6 +325,7 @@
         if (parent.closest(".bgwrap")) continue;
         // A quotation is not our copy: its length is the author's, and the ceiling
         // applies to what we wrote.
+        if (parent.closest(".killed")) continue;
         if (parent.closest(".post")) { minFont = Math.min(minFont, parseFloat(getComputedStyle(parent).fontSize)); continue; }
         const text = node.nodeValue.replace(/\s+/g, " ").trim();
         if (!text) continue;

@@ -7,13 +7,11 @@ const noteEl = $("note");
 const toksEl = $("toks");
 const bppEl = $("bpp");
 const sizeEl = $("size");
-const cmpEl = $("cmp");
 const go = $("go");
 const promptEl = $("prompt");
 
 const MAX_NEW = 64;
 let PARAMS = 26155029;
-const GPT4 = 1.8e12;
 let model = null;
 let backend = "";
 let meta = null;
@@ -149,7 +147,6 @@ async function boot() {
     PARAMS = parsed.meta.parameters || PARAMS;
     sizeEl.textContent = mb(total);
     bppEl.textContent = (total / PARAMS).toFixed(3);
-    cmpEl.textContent = Math.round(GPT4 / total).toLocaleString("en-US") + "×";
     window.__demoStats = { bytes: total, params: PARAMS };
     model = await chooseModel(parsed);
     setBackend(backend === "webgpu" ? "WebGPU · local" : "CPU · local", backend === "webgpu" ? "ready" : "fallback");

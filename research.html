@@ -62,7 +62,7 @@
         <tbody>
           <tr><td>ternary 2-bit weights</td><td>0.305 bytes/param (94.7M params, 29.77 MB on disk)</td><td>DEMO-FAILED.md</td></tr> <!-- source: train/research/DEMO-FAILED.md:9-11 -->
           <tr><td>block 0 in 4 bits</td><td>0.18 MB fixes 48% of quantisation damage</td><td>WHAT-LIVES.md</td></tr>
-          <tr><td>facts written to weights</td><td>3.80 bytes/fact, 100% at 10<sup>4</sup>, 0 flops</td><td>FACTS-IN-WEIGHTS.md</td></tr> <!-- source: train/research/FACTS-IN-WEIGHTS.md:15-19 -->
+          <tr><td>facts written to weights</td><td>3.80 bytes/fact, 99.93% heldout at 10<sup>4</sup>, 0 flops</td><td>FACTS-IN-WEIGHTS.md</td></tr> <!-- source: train/research/FACTS-IN-WEIGHTS.md:15-19 -->
           <tr><td>facts in FFN rows</td><td>99.93% at 10<sup>4</sup>, 9,996 live rows of 100,000</td><td>FACTS-IN-WEIGHTS.md</td></tr> <!-- source: train/research/FACTS-IN-WEIGHTS.md:17-19; train/research/LSH-MEMORY.md:26,67 -->
           <tr><td>KDA state</td><td>2 MB at any length</td><td>WHAT-LIVES.md</td></tr>
           <tr><td>4M context memory</td><td>2 MB vs 3.6 GB dense KV</td><td>WHAT-LIVES.md</td></tr>
@@ -83,7 +83,7 @@
         <thead><tr><th>claim</th><th>retracted</th><th>what replaced it</th><th>source</th></tr></thead>
         <tbody>
           <tr><td>the skip-free loop is contractive</td><td>operator norm 1.001</td><td>Power iteration on the same weights gives 2.770 for the block map and 1.194 with the gate; both are above one. The pass curve survives, the contraction explanation does not.</td><td>loops/CORRECTION.md</td></tr>
-          <tr><td>scan raises throughput by 33%</td><td>+33%</td><td>2,048 / 12 = 170.67, not a multiple of the KDA chunk of 64, so the path never scanned. No BPB, throughput or parity number from it is quoted; only the carry probe survives.</td><td>REVOLUTION.md</td></tr>
+          <tr><td>scan raises throughput by 33%</td><td>+33%</td><td>The run never scanned: <code>2048 % 12 = 8</code>, and <code>scan()</code> returned its input unchanged. No BPB, throughput or parity number from it is quoted; only the carry probe survives.</td><td>REVOLUTION.md</td></tr> <!-- source: train/research/REVOLUTION.md:13 -->
           <tr><td>needle retrieval at 256k</td><td>6/8</td><td><b>2 MB of state compresses 256k tokens 1,800×. It carries gist, not retrieval: exact needle extraction measures 0/20 at 256k, and 47.5% when the fact sits inside the window. Measured after we found our own harness was echoing the answer.</b></td><td>NIAH-INVALID.md</td></tr>
           <tr><td>weight averaging buys −0.018 BPB over 10 seeds</td><td>−0.018 BPB</td><td>The sign flips between checkpoints: demo26m averaged CE 1.9891 vs raw 1.9880 (−0.00107), eyes averaged CE 7.1814 vs raw 7.0476 (+0.1338). No 10-seed run supports −0.018.</td><td>ABLATION-MATRIX.md</td></tr> <!-- source: train/research/ABLATION-MATRIX.md:34 -->
         </tbody>

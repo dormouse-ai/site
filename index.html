@@ -41,8 +41,7 @@
       <div><b id="toks">—</b><span>tokens / sec</span></div>
       <div><b id="bpp">—</b><span>bytes / param</span></div>
       <div><b id="size">—</b><span>model file</span></div>
-      <div><b id="cmp">—</b><span>vs GPT-4 class ≈ 1.8 TB</span></div>
-    </div>
+    </div> <!-- removed: a "vs GPT-4 class ≈ 1.8 TB" counter had no source anywhere in the repo -->
     <p class="demo-note" id="note">3 blocks · d=768 · 12 heads · 2-bit ternary weights · 26,155,029 parameters.</p>
   </section>
 
@@ -72,21 +71,21 @@
     </div>
     <div>
       <h2>Agent</h2>
-      <p class="lede" data-metric="cont-v2" data-status="measured">The next trained artifact is a 138M-parameter model at vocab 32,773, in continuation pretraining: step 4,589 of 85,449 at ≈23.0k tok/s <span class="metric-status">measured</span>. The agent is planned, not trained; its Terminal-Bench 4.1 target ≥10 is <span data-metric="agent-tb41" data-status="pending"><span class="metric-status">pending</span></span>. <!-- source: train-frozen/configs/cont_v2.toml; train-frozen/runs/cont_v2/run.jsonl --></p>
+      <p class="lede" data-metric="cont-v2" data-status="measured">The 138M-parameter model at vocab 32,773 is in continuation pretraining toward 700M tokens <span class="metric-status">measured</span>. An agent SFT checkpoint was trained and evaluated: the tool-call format is trainable and every first turn produced a parseable call, but 0 of 6 tasks resolved (base 0/3, SFT 0/3). The Terminal-Bench 4.1 target ≥10 is <span data-metric="agent-tb41" data-status="pending"><span class="metric-status">pending</span></span>. <!-- source: train-frozen/runs/cont_v2/run.jsonl; train/research/AGENT-REHEARSAL-2026-12-10.json --></p>
       <p class="footnote">Held-out BPB <b data-metric="heldout-bpb" data-status="measured">0.886</b> on the 138M run at 1.27B tokens. <span class="metric-status">measured</span> <!-- source: train-frozen/runs/cont_v2/run.jsonl:7,999 (0.885836) --></p>
       <a class="arrow" href="agent.html">Endpoint status →</a>
     </div>
   </section>
 
   <section class="block statement">
-    <p>We are not claiming a better model. We are claiming the same kind of capability in less volume: 0.305 bytes per parameter on the 94.7M-parameter demo, 2 MB of state at 4M tokens, facts written at zero flops.</p>
+    <p>We are not claiming a better model, and not the same capability: a 10% target against 56–68% is a different weight class. We are claiming density: 0.305 bytes per parameter on the 94.7M-parameter demo, 2 MB of state at 4M tokens, facts written at zero flops. <!-- source: train/research/THE-CLAIM.md:29-39 --></p>
   </section>
 </main>
 
 <footer>
   <div class="limits">
     <p><b>Limits.</b> The demo model is a 26M byte-level language model trained for about 30 minutes on one RTX 5070 Ti. Expected MMLU for the larger agent model is 35–42 <span data-metric="agent-mmlu" data-status="pending"><span class="metric-status">pending</span></span>. No AGI claim is made here, and none should be inferred from a working demo.</p>
-    <p><b>Disclosure.</b> Our chat and agent corpus is AI-generated transcripts. We have no grader that certifies whether an AI misbehaved, and the trajectories use benign commands (<code>mkdir</code>, <code>printf</code>, <code>cat</code>, <code>od</code>). The repository publishes these transcripts. <!-- source: train/data-merged/train.bin.json (kind: merged-sft); train/data-agentic-clean/train.bin.json (kind: agentic-sft) --></p>
+    <p><b>Disclosure.</b> Our chat and agent corpus is AI-generated transcripts. We have no grader that certifies whether an AI misbehaved, and the trajectories use benign commands (<code>mkdir</code>, <code>printf</code>, <code>cat</code>, <code>od</code>). The merged training corpus is published in <code>train/data-merged/</code>; the raw agent trajectories are not: <code>data-agentic/</code> is gitignored and has no tracked files. <!-- source: train/.gitignore:19-22; git ls-files train/data-merged/train.bin.json --></p>
     <p>Demo weights are quantised ternary; the file is 7.30 MB. WebGPU is used when the adapter is fast enough, otherwise the page falls back to a CPU path and says so.</p>
   </div>
   <div class="colophon">

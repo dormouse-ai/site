@@ -47,7 +47,7 @@ const ENTRIES = [
   {
     id: "cont-v2",
     label: "continuation pretraining",
-    value: "138M params, vocab 32,773, step 4,589 of 85,449 at ~23.0k tok/s",
+    value: "138M params, vocab 32,773, continuation pretraining toward 700M tokens",
     status: "measured",
     source: "train-frozen/runs/cont_v2/run.jsonl",
   },

@@ -39,7 +39,7 @@ CHROME=(chromium --headless=new --disable-gpu --no-sandbox --hide-scrollbars)
 URL="http://127.0.0.1:$PORT/deck/light/"
 AUDIT_URL="${URL%/index.html}/audit.html"
 
-for n in $(seq 1 12); do
+for n in $(seq 1 18); do
   "${CHROME[@]}" --window-size=1920,1080 --virtual-time-budget=2500 \
     --screenshot="$DECK/rendered/q$n.png" "$URL?slide=$n" >"$TMP/q$n.log" 2>&1
 done

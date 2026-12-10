@@ -164,78 +164,87 @@
   </section>
 
   <section class="slide" id="s5">
+    <div class="inner">
+      <h1>Первый блок — <span class="accent">в четырёх битах</span>.</h1>
+      <p class="sub">В двух — плюс 0,6 ната.</p>
+    </div>
+    <div class="pageno">5</div>
+  </section>
+
+
+  <section class="slide" id="s6">
     <div class="bgwrap" style="--op:0.32;height:32%"><svg class="bg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="240" y="242.78125" width="220" height="149.21875" fill="#1d1d1f"/><rect x="610" y="92.0" width="220" height="300.0" fill="#1d1d1f"/><rect x="980" y="373.25" width="220" height="18.75" fill="#1d1d1f"/></svg><span class="lab" style="left:22%;top:6%">bf16 382</span><span class="lab" style="left:45%;top:6%">чекпоинт 768</span><span class="lab" style="left:68%;top:6%;color:#0066cc">2 бита 48</span></div>
     <div class="inner">
       <h1>48 мегабайт.</h1>
       <p class="sub">Вся модель целиком.</p>
     </div>
-    <div class="pageno">5</div>
+    <div class="pageno">6</div>
   </section>
 
-  <section class="slide" id="s6">
+  <section class="slide" id="s7">
     <div class="bgwrap" style="--op:0.3;height:32%"><svg class="bg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="120" y="92.0" width="150" height="300.0" fill="#1d1d1f"/><rect x="330" y="92.0" width="150" height="300.0" fill="#1d1d1f"/><rect x="540" y="370.761119617451" width="150" height="21.238880382548995" fill="#1d1d1f"/><rect x="750" y="352.6244981953133" width="150" height="39.37550180468666" fill="#1d1d1f"/><rect x="960" y="376.835708293463" width="150" height="15.164291706537007" fill="#1d1d1f"/><rect x="1170" y="391.9674090759313" width="150" height="0.03259092406872768" fill="#1d1d1f"/><rect x="1380" y="391.93218318607137" width="150" height="0.0678168139286411" fill="#1d1d1f"/></svg><span class="lab" style="left:12%;top:6%">FFN shared 85M</span><span class="lab" style="left:25%;top:6%">FFN routed 85M</span><span class="lab" style="left:59%;top:6%">всё остальное 21M</span></div>
     <div class="inner">
       <h1>TSCT: FFN в факторизованном виде.</h1>
       <p class="sub">Ранг 128 вместо полной матрицы.</p>
     </div>
-    <div class="pageno">6</div>
+    <div class="pageno">7</div>
   </section>
 
-  <section class="slide" id="s7">
+  <section class="slide" id="s8">
     <div class="bgwrap" style="--op:0.3;height:32%"><svg class="bg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="260" y="373.25" width="200" height="18.75" fill="#1d1d1f"/><rect x="580" y="373.25" width="200" height="18.75" fill="#1d1d1f"/><rect x="900" y="354.5" width="200" height="37.5" fill="#1d1d1f"/><rect x="1220" y="92.0" width="200" height="300.0" fill="#1d1d1f"/></svg><span class="lab" style="left:22%;top:6%">веса 2 бита</span><span class="lab" style="left:42%;top:6%">факторы 2</span><span class="lab" style="left:62%;top:6%">активации 4</span><span class="lab" style="left:82%;top:6%">состояние 32</span></div>
     <div class="inner">
       <h1>nvfp4: активации в четырёх битах.</h1>
       <p class="sub">Хранилище активаций, не веса.</p>
     </div>
-    <div class="pageno">7</div>
+    <div class="pageno">8</div>
   </section>
 
-  <section class="slide" id="s8">
+  <section class="slide" id="s9">
     <div class="inner">
       <h1>Эмбеддинг в два множителя.</h1>
       <p class="sub"><span class="accent">4,3 млн</span> вместо 25. Голова привязана.</p>
     </div>
-    <div class="pageno">8</div>
-  </section>
-
-
-
-  <section class="slide" id="s9">
-    <div class="inner">
-      <h1>CUDA graph: один replay на шаг.</h1>
-      <p class="sub">Вместо девятисот запусков ядер.</p>
-    </div>
     <div class="pageno">9</div>
   </section>
 
+
+
   <section class="slide" id="s10">
     <div class="inner">
-      <h1>Muon и 8-битный Adam.</h1>
-      <p class="sub">Матрицы и всё остальное — разными правилами.</p>
+      <h1>CUDA graph: один replay на шаг.</h1>
+      <p class="sub">Вместо девятисот запусков ядер.</p>
     </div>
     <div class="pageno">10</div>
   </section>
 
   <section class="slide" id="s11">
     <div class="inner">
-      <h1>Один токен на маркер.</h1>
-      <p class="sub"><span class="accent">8</span> структурных токенов вместо текста.</p>
+      <h1>Muon и 8-битный Adam.</h1>
+      <p class="sub">Матрицы и всё остальное — разными правилами.</p>
     </div>
     <div class="pageno">11</div>
   </section>
 
-
-
   <section class="slide" id="s12">
+    <div class="inner">
+      <h1>Один токен на маркер.</h1>
+      <p class="sub"><span class="accent">8</span> структурных токенов вместо текста.</p>
+    </div>
+    <div class="pageno">12</div>
+  </section>
+
+
+
+  <section class="slide" id="s13">
     <div class="inner">
       <h1>Мы не гадаем.</h1>
       <p class="sub">Пятнадцать механизмов проверены числом.</p>
       <table class="killed"><tr><td>Пирамида ключей</td><td>0 из 8</td></tr><tr><td>NIAH</td><td>отвечал на свой вопрос</td></tr><tr><td>Спектральная граница</td><td>ослепление не из-за неё</td></tr><tr><td>Идентичность проходов</td><td>плоско со 2-го</td></tr><tr><td>Усреднение весов</td><td>+0,134 CE</td></tr><tr><td>2:4</td><td>выигрыша нет</td></tr><tr><td>Каскад токенов</td><td>выигрыша нет</td></tr><tr><td>Memory-FFN</td><td>0,07%</td></tr><tr><td>Обратимая KDA</td><td>выигрыша нет</td></tr><tr><td>Пропуск без остатка</td><td>Δ = 0</td></tr><tr><td>Один проход</td><td>0,096 BPB хуже</td></tr><tr><td>Скретчпад</td><td>+0,0136 BPB</td></tr><tr><td>Лента</td><td>только копирование</td></tr><tr><td>Шестнадцать экспертов</td><td>−0,0011 BPB за ×2</td></tr><tr><td>Роутер</td><td>нулевой градиент</td></tr></table>
     </div>
-    <div class="pageno">12</div>
+    <div class="pageno">13</div>
   </section>
 
-  <section class="slide" id="s13">
+  <section class="slide" id="s14">
     <div class="inner">
       <figure class="post">
         <div class="post-h">
@@ -253,7 +262,7 @@
     </div>
   </section>
 
-  <section class="slide" id="s14">
+  <section class="slide" id="s15">
     <div class="inner">
       <div class="copy">
         <h1>Он вызывает инструменты.</h1>
@@ -265,7 +274,7 @@
              alt="Реальный эпизод cont_v2: вызов cat config.json, exit 0, вердикт чекера FAIL">
       </figure>
     </div>
-    <div class="pageno">14</div>
+    <div class="pageno">15</div>
   </section>
 
 </div>

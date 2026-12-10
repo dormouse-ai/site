@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dormouse — жюри, 3 минуты</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f6f2'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%231b3f8f'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f7f6f2;
+    --panel:#fbfaf7;
+    --ink:#14161a;
+    --muted:#4a4f57;
+    --rule:#d9d5ca;
+    --faint:#e9e5db;
+    --accent:#1b3f8f;
+    --s:1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:"DejaVu Sans","Liberation Sans",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+    overflow:hidden;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .stage{
+    width:1920px;height:1080px;position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%) scale(var(--s));transform-origin:center center;
+  }
+  .slide{
+    position:absolute;inset:0;padding:56px 80px 48px;
+    display:none;flex-direction:column;overflow:hidden;background:var(--bg);
+  }
+  .slide.on{display:flex}
+  .mono{font-family:"DejaVu Sans Mono","SFMono-Regular",Menlo,Consolas,monospace}
+  .top{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:"DejaVu Sans Mono",monospace;font-size:24px;letter-spacing:.06em;
+    color:var(--muted);text-transform:uppercase;
+  }
+  .brand{color:var(--ink);font-weight:700}
+  .tag{color:var(--muted)}
+  .hero{display:flex;align-items:baseline;gap:28px;margin-top:20px;white-space:nowrap}
+  .hero .num{
+    font-family:"DejaVu Sans Mono",monospace;font-size:212px;line-height:1.2;
+    font-weight:700;letter-spacing:-.05em;color:var(--accent);
+  }
+  .hero .unit{font-size:64px;line-height:1.2;font-weight:700;color:var(--ink)}
+  .hero.text{
+    font-size:132px;line-height:1.2;font-weight:700;letter-spacing:-.02em;
+    color:var(--accent);margin-top:26px;white-space:normal;
+  }
+  .hero.text.long{font-size:120px}
+  .line{
+    font-size:36px;line-height:1.25;font-weight:400;color:var(--ink);
+    margin:22px 0 0;max-width:1500px;
+  }
+  .line b{font-weight:700}
+  .src{
+    margin-top:auto;padding-top:16px;border-top:1px solid var(--rule);
+    font-family:"DejaVu Sans Mono",monospace;font-size:24px;line-height:1.35;color:var(--muted);
+  }
+  .src b{color:var(--ink);font-weight:400}
+  .foot{
+    position:absolute;right:80px;bottom:22px;
+    font-family:"DejaVu Sans Mono",monospace;font-size:24px;color:var(--muted);
+  }
+  .hud{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+       width:0;height:3px;background:var(--accent);transition:width .18s ease}
+  .pdflink{
+    position:absolute;left:80px;bottom:22px;font-family:"DejaVu Sans Mono",monospace;
+    font-size:24px;letter-spacing:.06em;color:var(--muted);text-decoration:none;
+  }
+  .pdflink:hover{color:var(--accent)}
+  .chart-wrap{flex:1;min-height:0;margin-top:22px;display:flex;align-items:flex-start;gap:26px}
+  .chart-wrap svg{display:block;width:100%;height:auto}
+  .chart-half{flex:1;min-width:0}
+  .chart-half.narrow{flex:0 0 600px}
+  .arch{margin-top:10px}
+  .arch svg{display:block;width:100%;height:auto}
+  .gates{display:flex;gap:26px;margin-top:16px;font-family:"DejaVu Sans Mono",monospace;font-size:24px;color:var(--muted)}
+  .gates span{border-top:2px solid var(--ink);padding-top:8px}
+  .gates b{color:var(--ink);font-weight:400}
+  /* slide 4: two plain scorecard columns, no boxes */
+  .kills-row{display:flex;gap:48px;margin-top:18px}
+  .kills{width:100%;border-collapse:collapse;table-layout:fixed}
+  .kills th{
+    font-family:"DejaVu Sans Mono",monospace;font-size:24px;font-weight:400;
+    color:var(--muted);text-align:left;text-transform:uppercase;letter-spacing:.06em;
+    padding:0 0 8px;border-bottom:1px solid var(--rule);
+  }
+  .kills td{
+    font-size:24px;line-height:1.18;padding:7px 0;
+    border-bottom:1px solid var(--faint);vertical-align:top;
+  }
+  .kills .x{width:28px;color:var(--muted)}
+  .kills .m{width:44%;color:var(--ink)}
+  .kills .v{width:56%;color:var(--ink);font-family:"DejaVu Sans Mono",monospace}
+  /* slide 6 */
+  .capture-row{display:flex;gap:40px;margin-top:16px;align-items:flex-start}
+  .capture{
+    width:1200px;height:442px;margin:0;padding:12px 14px;
+    background:var(--panel);border:1px solid var(--rule);
+    font-family:"DejaVu Sans Mono",monospace;font-size:24px;line-height:26px;
+    white-space:pre;overflow:hidden;color:var(--ink);
+  }
+  .capture-side{flex:1;min-width:0;font-family:"DejaVu Sans Mono",monospace;font-size:24px;line-height:1.5;color:var(--muted)}
+  .capture-side b{display:block;color:var(--ink);font-weight:400}
+  .capture-side .verdict{color:var(--ink);font-weight:700}
+  @media print{
+    @page{size:1920px 1080px;margin:0}
+    html,body{display:block;height:auto;overflow:visible;background:var(--bg)}
+    .stage{position:static;left:auto;top:auto;transform:none;width:1920px;height:auto}
+    .slide{position:relative;display:flex!important;width:1920px;height:1080px;
+           break-after:page;page-break-after:always}
+    .slide:last-child{break-after:auto;page-break-after:auto}
+    .hud,.pdflink{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- ============================ SLIDE 1 ============================
+       numbers and sources:
+       hero 24 000 = round(throughput training mean 24,069.3 tok/s) from deck/data/charts.json
+       line 16 ГБ = wt/site/README.md:23
+       line 191,351,292 = wt/site/data/metrics.json entries[id=parameters] (base, vocab 32,768)
+       chart bars: 24,069.3 / 2,511 / 15.4 tok/s from deck/data/charts.json throughput
+  -->
+  <section class="slide on" id="s1">
+    <div class="top"><span class="brand">Dormouse</span><span class="tag">жюри · 3 минуты</span></div>
+    <div class="hero"><span class="num">24 000</span><span class="unit">токенов в секунду</span></div>
+    <p class="line">Одна карта. 16 ГБ. <span id="params-exact">191 351 292</span> параметра.</p>
+    <div class="chart-wrap">
+      <svg id="chart-throughput" viewBox="0 0 1760 350" role="img" aria-label="Скорость: обучение 24 069 токенов в секунду, рантайм 2 511, браузер 15,4; логарифмическая шкала"></svg>
+    </div>
+    <div class="src">
+      <b>источник:</b> deck/data/charts.json (throughput) · train-frozen/runs/cont_v2/run.jsonl, среднее 0–7 999 ·
+      /tmp/opencode/dorm-runtime/README.md:74 · браузер 2026-12-10 · wt/site/README.md:23 · wt/site/data/metrics.json
+    </div>
+    <div class="foot">1 / 6</div>
+  </section>
+
+  <!-- ============================ SLIDE 2 ============================
+       numbers and sources:
+       hero 48 МБ = wt/site/data/metrics.json entries[id=export-mb] (191,351,292 × 2 / 8 = 47.8 МБ)
+       line 768 МБ = train-frozen/runs/cont_v2/ckpt.pt 767,751,223 B
+       diagram groups = train/research/ROUTER-INERT.md:51-60 (base, 191,351,292):
+         FFN shared 84,934,689 + FFN routed 84,934,689 + router 9,227 = 169,878,605
+         attention KDA 6,013,059 + GQA 11,147,820 = 17,160,879
+         embedding 4,292,608 · norms 19,200
+       config = train-frozen/configs/cont_v2.toml: layers 12, pattern kda,kda,gqa,
+         n_heads 12, n_kv_heads 2, head_dim 64
+  -->
+  <section class="slide" id="s2">
+    <div class="top"><span class="brand">Dormouse</span><span class="tag">размер</span></div>
+    <div class="hero"><span class="num"><span id="export-mb">48</span></span><span class="unit">мегабайт</span></div>
+    <p class="line">Модель целиком, в двух битах. Обучение — 768 МБ.</p>
+    <div class="arch"><svg id="arch" viewBox="0 0 1760 480" role="img" aria-label="Двенадцать блоков: восемь KDA и четыре GQA, по два FFN на блок; веса тернарные, 2 бита; состояние KDA 2 МБ; параметры по группам"></svg></div>
+    <div class="src">
+      <b>источник:</b> deck/data/charts.json (parameters) · train/research/ROUTER-INERT.md:51-60 ·
+      train-frozen/configs/cont_v2.toml:29-37 · wt/site/data/metrics.json ·
+      train-frozen/runs/cont_v2/ckpt.pt 767 751 223 B
+    </div>
+    <div class="foot">2 / 6</div>
+  </section>
+
+  <!-- ============================ SLIDE 3 ============================
+       numbers and sources:
+       learning curve 754 points = 732 base (train/runs/train138m/run.jsonl, kind=eval) +
+         22 cont_v2 (train-frozen/runs/cont_v2/run.jsonl, kind=eval) from deck/data/charts.json;
+         no decimation; continuation offset 1,196,040,192 tokens = (146,000 + 1) × 8,192
+       BPB 0,886 = wt/site/data/metrics.json entries[id=heldout-bpb] (run.jsonl step 7,999)
+       latest eval 0,863748 at step 43,999 = deck/data/charts.json learning_curve last point
+       Turing 6 points = train/research/TURING-FOR-JURY.md:45-49; only passes 1 and 8 exist
+       five gates = the protocol: parser, counter, ablation, three seeds, reference implementation
+  -->
+  <section class="slide" id="s3">
+    <div class="top"><span class="brand">Dormouse</span><span class="tag">проверка</span></div>
+    <div class="hero text">Пять гейтов</div>
+    <div class="gates">
+      <span>парсер</span><span>счётчик</span><span>абляция</span><span>три сида</span><span>эталон</span>
+    </div>
+    <p class="line">Счётчик тикает — это не доказательство. Градиент — доказательство.</p>
+    <div class="chart-wrap">
+      <div class="chart-half">
+        <svg id="chart-curve" viewBox="0 0 1100 360" role="img" aria-label="Held-out BPB по токенам: 754 точки, базовый прогон и продолжение; логарифмическая шкала токенов"></svg>
+      </div>
+      <div class="chart-half narrow">
+        <svg id="chart-turing" viewBox="0 0 600 360" role="img" aria-label="Граница ленты: копирование 16 — 92,5 и 84 процента; реверс 16 — 98 и 0; реверс 32 — 0 и 0; один и восемь проходов"></svg>
+      </div>
+    </div>
+    <div class="src">
+      <b>источник:</b> deck/data/charts.json (learning_curve, turing_boundary) · train/runs/train138m/run.jsonl ·
+      train-frozen/runs/cont_v2/run.jsonl · train/research/TURING-FOR-JURY.md:45-49 ·
+      wt/site/data/metrics.json
+    </div>
+    <div class="foot">3 / 6</div>
+  </section>
+
+  <!-- ============================ SLIDE 4 ============================
+       15 killed mechanisms, numbers from wt/site/research.html (the 15-row list) and the notes:
+       DEPTH-DOES-NOT-PAY.md:14, WHAT-LIVES.md:18-19,21, DEPTH-CLOSED.md, TECHNOLOGIES.md,
+       SCAN-IS-CONTEXT.md, FLIP-OPTIMIZER.md:14, BEST-CONFIG.md:60,62,63, VERIFIED-DEAD.md,
+       MTP-DEAD.md:14, STOP-ROWS-DEAD.md. Count verified: 15 rows.
+  -->
+  <section class="slide" id="s4">
+    <div class="top"><span class="brand">Dormouse</span><span class="tag">снятые заявки</span></div>
+    <div class="hero text long">Пятнадцать механизмов</div>
+    <p class="line">Убиты. С числами.</p>
+    <div class="kills-row">
+      <table class="kills">
+        <thead><tr><th class="x"></th><th class="m">механизм</th><th class="v">измерено</th></tr></thead>
+        <tbody>
+          <tr><td class="x">×</td><td class="m">глубина, чистая</td><td class="v">2,4494 против 1,6391 BPB</td></tr>
+          <tr><td class="x">×</td><td class="m">глубина, остаточная</td><td class="v">−0,0119 BPB · гейт 0,02</td></tr>
+          <tr><td class="x">×</td><td class="m">якорь состояния</td><td class="v">0,35 % сигнала</td></tr>
+          <tr><td class="x">×</td><td class="m">λ по проходам</td><td class="v">не сдвинулся</td></tr>
+          <tr><td class="x">×</td><td class="m">лента между проходами</td><td class="v">0,03 % состояния</td></tr>
+          <tr><td class="x">×</td><td class="m">без skip-пути</td><td class="v">2,295 против 1,662 BPB</td></tr>
+          <tr><td class="x">×</td><td class="m">scan как глубина</td><td class="v">1 слой, не 8</td></tr>
+          <tr><td class="x">×</td><td class="m">каскад токенов</td><td class="v">×0, не ×5,8</td></tr>
+        </tbody>
+      </table>
+      <table class="kills">
+        <thead><tr><th class="x"></th><th class="m">механизм</th><th class="v">измерено</th></tr></thead>
+        <tbody>
+          <tr><td class="x">×</td><td class="m">слияние токенов</td><td class="v">+0,207 BPB · ×0</td></tr>
+          <tr><td class="x">×</td><td class="m">Memory-FFN</td><td class="v">4 живые строки</td></tr>
+          <tr><td class="x">×</td><td class="m">flip-оптимизатор</td><td class="v">−2 BPB</td></tr>
+          <tr><td class="x">×</td><td class="m">novelty-порядок</td><td class="v">+0,174 BPB</td></tr>
+          <tr><td class="x">×</td><td class="m">проверенные данные ÷50</td><td class="v">1×, не 50×</td></tr>
+          <tr><td class="x">×</td><td class="m">MTP</td><td class="v">+0,40…0,62 BPB</td></tr>
+          <tr><td class="x">×</td><td class="m">стоп-строки</td><td class="v">DONE 0/20 · 12/20 цикл</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="src">
+      <b>источник:</b> wt/site/research.html (15 убитых) · train/research/DEPTH-DOES-NOT-PAY.md:14 ·
+      WHAT-LIVES.md:18-19,21 · FLIP-OPTIMIZER.md:14 · BEST-CONFIG.md:60,62,63 ·
+      VERIFIED-DEAD.md · MTP-DEAD.md:14 · STOP-ROWS-DEAD.md
+    </div>
+    <div class="foot">4 / 6</div>
+  </section>
+
+  <!-- ============================ SLIDE 5 ============================
+       numbers and sources:
+       KDA state 1,622,016 B = 8 layers × 12 heads × 64 × 64 × 4 B (fp32 S)
+         + 8 × 3 × 1,024 × 2 B (conv history); rounded to 2 MB in the hero and line.
+         Source: deck/data/charts.json memory_vs_length; train-frozen/configs/cont_v2.toml:29-37
+       dense KV bytes(L) = 2 (K,V) × 12 layers × 2 n_kv × 64 head_dim × 2 B × L = 6,144 × L
+         2k = 12.58 MB; 32k = 201.33 MB; 256k = 1.611 GB; 4M = 25.77 GB
+         8 replaced KDA layers only = 4,096 × L: 4M = 17.18 GB
+       exact retrieval 0/20 at 256k = train/research/NIAH-INVALID.md:26
+  -->
+  <section class="slide" id="s5">
+    <div class="top"><span class="brand">Dormouse</span><span class="tag">память</span></div>
+    <div class="hero"><span class="num">2</span><span class="unit">мегабайта</span></div>
+    <p class="line">Состояние при 4M токенов. Память есть, индекса нет.</p>
+    <div class="chart-wrap">
+      <svg id="chart-memory" viewBox="0 0 1760 400" role="img" aria-label="Память по длине: KDA 1,62 мегабайта постоянно; плотный KV 12 слоёв 25,77 гигабайта на 4M; плотный KV 8 слоёв 17,18 гигабайта; логарифмическая шкала памяти"></svg>
+    </div>
+    <div class="src">
+      <b>источник:</b> deck/data/charts.json (memory_vs_length) · train-frozen/configs/cont_v2.toml:29-37 ·
+      train/research/WHAT-LIVES.md:34 · train/research/NIAH-INVALID.md:26 ·
+      train/research/CONTEXT-4M.md
+    </div>
+    <div class="foot">5 / 6</div>
+  </section>
+
+  <!-- ============================ SLIDE 6 ============================
+       numbers and sources:
+       0 из 6 = 0/3 base + 0/3 SFT, train/research/AGENT-REHEARSAL-2026-12-10.json (summary)
+       cont_v2 step 32 000 = /home/sehaxe/demo-rehearsal/after-final/summary.json
+       one call, exit 0, checker FAIL = after-final/json-007/{state.json,transcript.log,exit}
+       191,351,932 params in the capture = state.json model.parameters (cont_v2 = base + 5 vocab rows)
+       CAPTURE SLOT: render_slide6.sh replaces #capture-slot with the 16-row screen.txt crop.
+       Keep #capture-numbers and #capture-line in sync. Current episode: json-007.
+  -->
+  <section class="slide" id="s6">
+    <div class="top"><span class="brand">Dormouse</span><span class="tag">агент</span></div>
+    <div class="hero"><span class="num">0</span><span class="unit">из 6</span></div>
+    <p class="line">Он не решил. Чекер поймал.</p>
+    <div class="capture-row">
+      <pre class="capture" id="capture-slot" data-task="json-007" data-step="32000" data-exit="0" data-checker="FAIL">
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ DORMOUSE demo TUI  20d79dfa  DONE  step 2/4                                  │
+│ model dormouse-20d79dfa · ckpt.pt · step 32000 · ctx 2048 · cpu fp32         │
+│ tok/s 13.7 (avg 12.5) · model 732 MiB · active 191.4M · 297 tok · 23.7s      │
+│ stop n/a · stopped_by budget                                                 │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ prompt ───────────────────┐┌─ tool calls ───────────────────────────────────┐
+│ TASK json-007  json        ││ │ #1 shell  exit 0  checker FAIL  0.01s     │  │
+│                            ││ │                                           │█ │
+│ Edit config.json in the    ││ │ command                                   │█ │
+│ current directory: add     ││ │ cat config.json                           │█ │
+│ limits.burst with the      ││ │                                           │█ │
+│ number 5. Keep every other ││ │ output                                    │█ │
+│ value unchanged and keep   ││ │ {                                         │█ │
+│ the file valid JSON.       ││ │   "server": {                             │█ │</pre>
+      <div class="capture-side">
+        <b>cont_v2 · шаг 32 000</b>
+        <b>один вызов · exit 0</b>
+        <b class="verdict">чекер FAIL</b>
+        <span>база 0/3 · SFT 0/3</span>
+      </div>
+    </div>
+    <div class="src">
+      <b>источник:</b> /home/sehaxe/demo-rehearsal/after-final/json-007/{screen.txt,state.json,exit} ·
+      summary.json · train/research/AGENT-REHEARSAL-2026-12-10.json · train/data-agentic/tasks/tasks.jsonl
+    </div>
+    <div class="foot">6 / 6</div>
+  </section>
+
+  <div class="hud" id="hud"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#14161a", MUTED = "#4a4f57", RULE = "#d9d5ca", FAINT = "#e9e5db",
+        PANEL = "#fbfaf7", GRAY = "#8a8578", ACCENT = "#1b3f8f";
+
+  function mk(tag, attrs, parent){
+    const n = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function tx(parent, x, y, s, o){
+    o = o || {};
+    const t = mk("text", {
+      x: x, y: y,
+      "font-size": o.size || 24,
+      "font-family": o.mono ? "DejaVu Sans Mono, monospace" : "DejaVu Sans, sans-serif",
+      fill: o.fill || MUTED,
+      "text-anchor": o.anchor || "start",
+      "font-weight": o.weight || 400
+    }, parent);
+    t.textContent = s;
+    return t;
+  }
+  function line(parent, x1, y1, x2, y2, stroke, w, dash){
+    return mk("line", {x1:x1, y1:y1, x2:x2, y2:y2, stroke:stroke || FAINT,
+      "stroke-width": w || 1, "stroke-dasharray": dash || "none"}, parent);
+  }
+  function fmt(n){ return Number(n).toLocaleString("ru-RU"); }
+  function fmtTok(t){
+    if (t >= 1e9) return (t/1e9).toFixed(t >= 1e10 ? 0 : 1).replace(".", ",") + "B";
+    if (t >= 1e6) return (t/1e6).toFixed(0) + "M";
+    if (t >= 1e3) return (t/1e3).toFixed(0) + "k";
+    return String(t);
+  }
+  function num(v, digits){
+    if (digits === undefined) digits = (v < 100 ? 1 : 0);
+    return Number(v).toLocaleString("ru-RU", {maximumFractionDigits: digits});
+  }
+
+  // ---------------------------------------------------------------- throughput
+  function drawThroughput(){
+    const svg = document.getElementById("chart-throughput");
+    if (!svg) return;
+    const W = 1760, H = 350, left = 380, right = 1728, top = 18, base = 292;
+    const lo = 1, hi = 5;
+    const x = v => left + (Math.log10(v) - lo) / (hi - lo) * (right - left);
+    for (const v of [10, 100, 1000, 10000, 100000]){
+      const gx = x(v);
+      line(svg, gx, top, gx, base, FAINT, 1);
+      tx(svg, gx, base + 34, fmt(v), {anchor: v === 100000 ? "end" : "middle", mono:true});
+    }
+    const rows = [{y:34}, {y:122}, {y:210}];
+    // charts.json also carries the v0.1.0 single-thread bar; the brief asks for three bars.
+    const bars = DECK_DATA.throughput.filter(b => b.name.indexOf("v0.1.0") < 0);
+    bars.forEach((b, i) => {
+      const y = rows[i].y;
+        const ru = {
+        "training (cont_v2, steps 0-7,999 mean)": "обучение · 191M · GPU",
+        "runtime packed kernel, 8 threads": "рантайм · 26M · 8 потоков",
+        "browser CPU fallback": "браузер · 26M · CPU"
+      };
+      tx(svg, 0, y + 38, ru[b.name] || b.name, {fill: MUTED});
+      const w = Math.max(2, x(b.value) - left);
+      mk("rect", {x: left, y: y + 8, width: w, height: 42,
+        fill: i === 0 ? INK : (i === 1 ? MUTED : GRAY)}, svg);
+      tx(svg, left + w + 14, y + 39, num(b.value) + " tok/s",
+        {mono:true, fill: INK, weight: 700});
+    });
+    tx(svg, right, 18, "лог. шкала", {anchor:"end"});
+  }
+
+  // ---------------------------------------------------------------- learning curve
+  function drawCurve(){
+    const svg = document.getElementById("chart-curve");
+    if (!svg) return;
+    const W = 1100, H = 360, L = 92, R = 70, T = 36, B = 292;
+    const xmin = 1e6, xmax = 1.6e9, ymin = 0.8, ymax = 3.7;
+    const x = t => L + (Math.log10(t) - Math.log10(xmin)) /
+      (Math.log10(xmax) - Math.log10(xmin)) * (W - L - R);
+    const y = b => B - (b - ymin) / (ymax - ymin) * (B - T);
+    for (const t of [1e6, 1e7, 1e8, 1e9]){
+      const gx = x(t);
+      line(svg, gx, T, gx, B, FAINT, 1);
+      tx(svg, gx, B + 34, fmtTok(t), {anchor:"middle", mono:true});
+    }
+    for (const b of [1, 2, 3]){
+      const gy = y(b);
+      line(svg, L, gy, W - R, gy, FAINT, 1);
+      tx(svg, L - 14, gy + 8, String(b).replace(".", ","), {anchor:"end", mono:true});
+    }
+    function path(run){
+      const pts = DECK_DATA.curve.filter(p => p[2] === run)
+        .map(p => x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1));
+      return "M" + pts.join("L");
+    }
+    mk("path", {d: path(0), fill:"none", stroke: GRAY, "stroke-width": 1.8,
+      "stroke-linejoin": "round"}, svg);
+    mk("path", {d: path(1), fill:"none", stroke: INK, "stroke-width": 2.4,
+      "stroke-linejoin": "round"}, svg);
+
+    // the metrics.json point: cont_v2 step 7,999, 0.885836
+    const p7999 = DECK_DATA.curve.find(p => p[2] === 1 && Math.abs(p[0] - 1261576192) < 1);
+    if (p7999){
+      mk("circle", {cx: x(p7999[0]), cy: y(p7999[1]), r: 5, fill: INK}, svg);
+      const t = tx(svg, x(p7999[0]) - 8, y(p7999[1]) - 14, "0,886",
+        {mono:true, fill: INK, weight: 700, anchor:"end"});
+      t.id = "bpb-label";
+    }
+    const last = DECK_DATA.curve[DECK_DATA.curve.length - 1];
+    mk("circle", {cx: x(last[0]), cy: y(last[1]), r: 4, fill: PANEL, stroke: INK,
+      "stroke-width": 2}, svg);
+    tx(svg, x(last[0]), y(last[1]) - 14, "0,864",
+      {mono:true, fill: MUTED, anchor:"middle"});
+
+    tx(svg, 26, 178, "BPB", {anchor:"middle", fill: MUTED}).setAttribute("transform",
+      "rotate(-90 26 178)");
+    mk("rect", {x: L, y: 6, width: 14, height: 3, fill: GRAY}, svg);
+    tx(svg, L + 22, 18, "базовый прогон", {fill: MUTED});
+    mk("rect", {x: L + 230, y: 6, width: 14, height: 3, fill: INK}, svg);
+    tx(svg, L + 252, 18, "продолжение", {fill: MUTED});
+    tx(svg, W - R, 18, DECK_DATA.curveCount + " точки · без децимации",
+      {anchor:"end", fill: MUTED});
+    tx(svg, W / 2, 350, "токены", {anchor:"middle", fill: MUTED});
+  }
+
+  // ---------------------------------------------------------------- turing boundary
+  function drawTuring(){
+    const svg = document.getElementById("chart-turing");
+    if (!svg) return;
+    const W = 600, H = 360, L = 54, R = 16, T = 56, B = 278;
+    const y = v => B - v / 100 * (B - T);
+    for (const v of [0, 50, 100]){
+      const gy = y(v);
+      line(svg, L, gy, W - R, gy, FAINT, 1);
+      tx(svg, L - 12, gy + 8, String(v).replace(".", ","), {anchor:"end", mono:true});
+    }
+    tx(svg, 0, 26, "точность, %", {fill: MUTED});
+    tx(svg, W - R, 26, "1 проход / 8 проходов", {anchor:"end", fill: MUTED});
+    const groups = [
+      {label:"копия 16", one:92.5, eight:84.0},
+      {label:"реверс 16", one:98.0, eight:0},
+      {label:"реверс 32", one:0, eight:0}
+    ];
+    groups.forEach((g, i) => {
+      const cx = 110 + i * 190;
+      const bw = 46;
+      mk("rect", {x: cx - bw - 4, y: y(g.one), width: bw, height: B - y(g.one), fill: INK}, svg);
+      mk("rect", {x: cx + 4, y: y(g.eight), width: bw, height: B - y(g.eight), fill: GRAY}, svg);
+      tx(svg, cx - bw / 2 - 4, y(g.one) - 10, num(g.one), {anchor:"middle", mono:true, fill: INK, weight: 700});
+      tx(svg, cx + bw / 2 + 4, y(g.eight) - 10, num(g.eight), {anchor:"middle", mono:true, fill: MUTED});
+      tx(svg, cx, B + 34, g.label, {anchor:"middle"});
+    });
+  }
+
+  // ---------------------------------------------------------------- memory vs length
+  function drawMemory(){
+    const svg = document.getElementById("chart-memory");
+    if (!svg) return;
+    const W = 1760, H = 400, L = 116, R = 250, T = 34, B = 310;
+    const xs = [2048, 32768, 262144, 4194304];
+    const labels = ["2k", "32k", "256k", "4M"];
+    const x = i => L + i / (xs.length - 1) * (W - L - R);
+    const y = mb => B - (Math.log10(mb) / 5) * (B - T);
+    for (const mb of [1, 10, 100, 1000, 10000, 100000]){
+      const gy = y(mb);
+      line(svg, L, gy, W - R, gy, FAINT, 1);
+      tx(svg, L - 14, gy + 8,
+        mb >= 100000 ? "100 ГБ" : mb >= 1000 ? (mb / 1000) + " ГБ" : mb + " МБ",
+        {anchor:"end", mono:true});
+    }
+    const d12 = DECK_DATA.memory.points.map(p => p.dense_kv_mb);
+    const d8 = DECK_DATA.memory.replaced_kda_layers_only.map(p => p.dense_kv_gb * 1000);
+    const kda = DECK_DATA.memory.kda_state_mb;
+    function poly(vals, color, width){
+      const pts = vals.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1));
+      mk("path", {d: "M" + pts.join("L"), fill:"none", stroke: color,
+        "stroke-width": width, "stroke-linejoin": "round"}, svg);
+    }
+    poly(d12, GRAY, 2);
+    poly(d8, MUTED, 2);
+    line(svg, x(0), y(kda), x(3), y(kda), INK, 3);
+    for (let i = 0; i < xs.length; i++) tx(svg, x(i), B + 34, labels[i], {anchor:"middle"});
+    tx(svg, L, B + 76, "точное извлечение: 0/20 на 256k", {fill: MUTED});
+    tx(svg, W - R, B + 76, "длина контекста", {anchor:"end", fill: MUTED});
+
+    // right-hand labels with leaders, so 17.2 and 25.8 do not collide
+    tx(svg, x(3) + 18, y(kda) + 8, "KDA 2 МБ", {fill: INK, weight: 700});
+    tx(svg, x(3) + 18, 96, "17,2 ГБ", {fill: MUTED});
+    tx(svg, x(3) + 18, 52, "25,8 ГБ", {fill: GRAY});
+    line(svg, x(3) + 10, y(d8[3]), x(3) + 16, 96, MUTED, 1);
+    line(svg, x(3) + 10, y(d12[3]), x(3) + 16, 52, GRAY, 1);
+
+    tx(svg, L, 18, "KDA, 1,62 МБ", {fill: INK});
+    tx(svg, L + 250, 18, "плотный KV, 8 слоёв вместо KDA", {fill: MUTED});
+    tx(svg, L + 790, 18, "плотный KV, все 12 слоёв", {fill: GRAY});
+  }
+
+  // ---------------------------------------------------------------- architecture
+  function drawArch(){
+    const svg = document.getElementById("arch");
+    if (!svg) return;
+    const W = 1760;
+    tx(svg, 0, 24, "12 блоков · 8 KDA + 4 GQA · два FFN на блок", {fill: INK});
+    tx(svg, W, 24, "веса: тернар, 2 бита", {anchor:"end", fill: INK, weight: 700});
+
+    const n = 12, bw = 120, gap = 16, x0 = 64, y0 = 54;
+    const pat = ["kda", "kda", "gqa"];
+    for (let i = 0; i < n; i++){
+      const bx = x0 + i * (bw + gap);
+      const a = pat[i % 3];
+      mk("rect", {x: bx, y: y0, width: bw, height: 56,
+        fill: a === "kda" ? INK : PANEL, stroke: INK, "stroke-width": 1.5}, svg);
+      tx(svg, bx + bw / 2, y0 + 36, a === "kda" ? "KDA" : "GQA",
+        {anchor:"middle", fill: a === "kda" ? PANEL : INK, weight: 700});
+      for (let k = 0; k < 2; k++){
+        const yy = y0 + 64 + k * 50;
+        mk("rect", {x: bx, y: yy, width: bw, height: 42,
+          fill: PANEL, stroke: INK, "stroke-width": 1.5}, svg);
+        tx(svg, bx + bw / 2, yy + 28, "FFN", {anchor:"middle", fill: INK});
+      }
+    }
+    // bracket: the two stacked FFN boxes are two FFNs per block
+    line(svg, x0 - 14, y0 + 64, x0 - 14, y0 + 64 + 50 + 42, INK, 1.5);
+    tx(svg, x0 - 22, y0 + 64 + 50, "2 FFN", {anchor:"end", fill: MUTED})
+      .setAttribute("transform", "rotate(-90 " + (x0 - 22) + " " + (y0 + 64 + 50) + ")");
+    const sy = y0 + 64 + 50 + 42 + 24;
+    mk("rect", {x: x0, y: sy, width: 240, height: 12, fill: INK}, svg);
+    tx(svg, x0 + 256, sy + 12, "состояние KDA: 2 МБ · не растёт с длиной", {fill: INK});
+
+    const total = 191351292;
+    const py = 360, barW = 1616;
+    tx(svg, 0, py - 16, "параметры по группам", {fill: MUTED});
+    const groups = [
+      {v: 169878605, c: INK},
+      {v: 17160879, c: MUTED},
+      {v: 4292608, c: GRAY},
+      {v: 19200, c: RULE}
+    ];
+    let gx = x0;
+    for (const g of groups){
+      const w = barW * g.v / total;
+      mk("rect", {x: gx, y: py, width: Math.max(w, 1), height: 28, fill: g.c}, svg);
+      gx += w;
+    }
+    tx(svg, x0, py + 62, "FFN ×2 — 169 878 605 · 88,8 %", {fill: INK});
+    tx(svg, x0 + 560, py + 62, "внимание — 17 160 879 · 9,0 %", {fill: MUTED});
+    tx(svg, x0 + 1060, py + 62, "эмбеддинг — 4 292 608 · 2,2 %", {fill: MUTED});
+    const tot = tx(svg, W, py + 96, "всего 191 351 292", {anchor:"end", fill: INK, weight: 700});
+    tot.id = "arch-total";
+    tx(svg, x0, py + 96,
+      "роутер 9 227 внутри FFN · нормы 19 200 · cont_v2: 191 351 932 (+640, 5 строк словаря)",
+      {fill: MUTED});
+  }
+
+  // ---------------------------------------------------------------- metrics.json
+  function numeric(v){
+    if (typeof v === "number" && isFinite(v)) return v;
+    const m = String(v == null ? "" : v).match(/-?\d+(?:[.,]\d+)?/);
+    return m ? Number(m[0].replace(",", ".")) : null;
+  }
+  function find(doc, id){ return (doc.entries || []).find(e => e.id === id) || null; }
+  async function loadMetrics(){
+    let ok = false;
+    try {
+      const res = await fetch("../../data/metrics.json", {cache: "no-store"});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const doc = await res.json();
+      const p = find(doc, "parameters");
+      const e = find(doc, "export-mb");
+      const b = find(doc, "heldout-bpb");
+      if (p && numeric(p.value) !== null){
+        const v = numeric(p.value);
+        document.getElementById("params-exact").textContent = v.toLocaleString("ru-RU");
+        const at = document.getElementById("arch-total");
+        if (at) at.textContent = "всего " + v.toLocaleString("ru-RU");
+      }
+      if (e && numeric(e.value) !== null){
+        document.getElementById("export-mb").textContent = String(Math.round(numeric(e.value)));
+      }
+      if (b && numeric(b.value) !== null){
+        const lab = document.getElementById("bpb-label");
+        if (lab) lab.textContent = numeric(b.value).toFixed(3).replace(".", ",");
+      }
+      ok = true;
+    } catch (err) {
+      const lab = document.getElementById("bpb-label");
+      if (lab) lab.textContent = "—";
+      document.getElementById("params-exact").textContent = "—";
+      document.getElementById("export-mb").textContent = "—";
+    } finally {
+      document.documentElement.dataset.metrics = ok ? "ok" : "missing";
+      document.documentElement.dataset.ready = "1";
+    }
+  }
+
+  // ---------------------------------------------------------------- navigation
+  const slides = [].slice.call(document.querySelectorAll(".slide"));
+  const hud = document.getElementById("hud");
+  let i = 0;
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    if (hud) hud.style.width = ((i + 1) / slides.length * 100) + "%";
+  }
+  function fit(){
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.documentElement.style.setProperty("--s", String(s));
+  }
+  addEventListener("resize", fit); fit();
+  const qs = new URLSearchParams(location.search);
+  if (qs.has("slide")) show(Math.max(0, Number(qs.get("slide")) - 1));
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight","ArrowDown","PageDown"," ","Enter"].indexOf(e.key) >= 0){ e.preventDefault(); show(i + 1); }
+    if (["ArrowLeft","ArrowUp","PageUp","Backspace"].indexOf(e.key) >= 0){ e.preventDefault(); show(i - 1); }
+    if (e.key === "Home"){ e.preventDefault(); show(0); }
+    if (e.key === "End"){ e.preventDefault(); show(slides.length - 1); }
+  });
+  addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    show(i + 1);
+  });
+
+  // ---------------------------------------------------------------- audit
+  function audit(){
+    const report = {viewport: [innerWidth, innerHeight],
+      scale: getComputedStyle(document.documentElement).getPropertyValue("--s").trim(),
+      metrics: document.documentElement.dataset.metrics, slides: []};
+    const wasOn = slides.map(s => s.classList.contains("on"));
+    slides.forEach(s => s.classList.add("on"));
+    slides.forEach((s, idx) => {
+      const sr = s.getBoundingClientRect();
+      let minBody = Infinity, minAll = Infinity, bodyWords = 0, allWords = 0;
+      let minSvg = Infinity, svgText = 0, svgCount = s.querySelectorAll("svg").length;
+      const clipped = [], cellOverflow = [];
+      const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()){
+        const node = walker.currentNode;
+        const text = node.nodeValue.replace(/\s+/g, " ").trim();
+        if (!text) continue;
+        const parent = node.parentElement;
+        if (!parent) continue;
+        const cs = getComputedStyle(parent);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fs = parseFloat(cs.fontSize);
+        minAll = Math.min(minAll, fs);
+        if (parent.closest("svg")){ minSvg = Math.min(minSvg, fs); svgText++; }
+        const excluded = parent.closest(".src,.foot,.tag,.brand,.capture-side");
+        if (!excluded){ minBody = Math.min(minBody, fs); bodyWords += text.split(" ").length; }
+        allWords += text.split(" ").length;
+        const range = document.createRange(); range.selectNodeContents(node);
+        const r = range.getBoundingClientRect();
+        if (r.width > 0 && (r.left < sr.left - 1 || r.right > sr.right + 1 ||
+            r.top < sr.top - 1 || r.bottom > sr.bottom + 1)){
+          clipped.push({text: text.slice(0, 44), dx: Math.round(r.left - sr.left),
+            right: Math.round(r.right - sr.left), bottom: Math.round(r.bottom - sr.top)});
+        }
+        const cell = parent.closest("td");
+        if (cell){
+          const cr = cell.getBoundingClientRect();
+          if (r.left < cr.left - 1 || r.right > cr.right + 1){
+            cellOverflow.push({text: text.slice(0, 32),
+              left: Math.round(cr.left - r.left), right: Math.round(r.right - cr.right)});
+          }
+        }
+      }
+      const over = [];
+      for (const el of [s].concat([].slice.call(s.querySelectorAll("*")))){
+        if (el.closest && el.closest("svg")) continue; // SVG has no scroll box; clipped() covers its text
+        const cs = getComputedStyle(el);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1){
+          over.push({tag: el.tagName, cls: typeof el.className === "string" ? el.className : "",
+            sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth});
+        }
+      }
+      const colOverlaps = [];
+      for (const tr of s.querySelectorAll("tr")){
+        const cells = [].slice.call(tr.children);
+        for (let k = 0; k < cells.length - 1; k++){
+          const a = cells[k].getBoundingClientRect(), b = cells[k + 1].getBoundingClientRect();
+          if (a.right > b.left + 1) colOverlaps.push({row: tr.rowIndex, k: k,
+            aRight: Math.round(a.right), bLeft: Math.round(b.left)});
+        }
+      }
+      const src = s.querySelector(".src");
+      report.slides.push({
+        n: idx + 1,
+        minBody: minBody === Infinity ? null : +minBody.toFixed(1),
+        minAll: minAll === Infinity ? null : +minAll.toFixed(1),
+        minSvg: minSvg === Infinity ? null : +minSvg.toFixed(1),
+        svgCount: svgCount, svgText: svgText,
+        bodyWords: bodyWords, allWords: allWords,
+        clipped: clipped, cellOverflow: cellOverflow, over: over, colOverlaps: colOverlaps,
+        source: src ? {len: src.textContent.trim().length,
+          hasSource: /источник/.test(src.textContent)} : null,
+        slideH: Math.round(sr.height), slideW: Math.round(sr.width)
+      });
+    });
+    slides.forEach((s, k) => s.classList.toggle("on", wasOn[k]));
+    const pre = document.createElement("pre");
+    pre.id = "audit-out";
+    pre.textContent = JSON.stringify(report);
+    document.body.appendChild(pre);
+  }
+
+  drawThroughput();
+  drawCurve();
+  drawTuring();
+  drawMemory();
+  drawArch();
+  loadMetrics().then(() => {
+    if (qs.has("audit")) setTimeout(audit, 60);
+  });
+})();
+</script>
+</body>
+</html>

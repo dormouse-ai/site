@@ -19,7 +19,7 @@ const ENTRIES = [
   {
     id: "compute",
     label: "training compute",
-    value: "2.28e18 flops, 4,384,119x less than 1e25",
+    value: "2.18e18 flops, 4,593,873x less than 1e25",
     status: "measured",
     source: "train/research/THE-CLAIM.md",
   },
